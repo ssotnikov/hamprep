@@ -1138,6 +1138,25 @@
     #db-example-start { margin-top: var(--space-sm); }
 
     .bank-toolbar { max-width: 68ch; }
+    .bank-search-field { position: relative; }
+    #bank-search { display: block; }
+    .bank-search-icon { display: none; }
+    [data-browser-handbook] .bank-search-icon {
+      position: absolute;
+      inset-inline-start: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: block;
+      width: 18px;
+      height: 18px;
+      color: var(--on-surface-variant);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    [data-browser-handbook] #bank-search { padding-inline-start: 40px; }
     .bank-filters > summary {
       box-sizing: border-box;
       min-height: 44px;
@@ -4999,7 +5018,10 @@
           </div>
           <div class="field-group bank-toolbar">
             <label class="field-label" for="bank-search">Поиск в блоке вопросов</label>
-            <input class="input" type="search" id="bank-search" maxlength="32" aria-describedby="bank-search-hint" placeholder="Например, 407 или КСВ">
+            <div class="bank-search-field">
+              <svg class="bank-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input class="input" type="search" id="bank-search" maxlength="32" aria-describedby="bank-search-hint" placeholder="Например, 407 или КСВ">
+            </div>
             <p class="caption bank-search-hint" id="bank-search-hint">По тексту в обоих источниках или по номеру из перечня.</p>
             <details class="bank-filters" id="bank-filters">
               <summary id="bank-filter-toggle">Фильтры<span id="bank-filter-state"></span></summary>
