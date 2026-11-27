@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Политика конфиденциальности — Радиоэкзамен</title>
+  <script>
+    (() => {
+      const key = 'ham-prepare-ru:theme';
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const applyTheme = () => {
+        let saved;
+        try {
+          saved = localStorage.getItem(key);
+        } catch {
+          // Use the system preference when storage is unavailable.
+        }
+        document.documentElement.dataset.palette = saved === 'light' || saved === 'dark'
+          ? saved : system.matches ? 'dark' : 'light';
+      };
+      applyTheme();
+      if (system.addEventListener) system.addEventListener('change', applyTheme);
+      else system.addListener(applyTheme);
+      addEventListener('storage', event => {
+        if (event.key === key || event.key === null) applyTheme();
+      });
+      addEventListener('pageshow', applyTheme);
+    })();
+  </script>
   <style>
     :root {
       --paper: #f5f7fa;
@@ -14,18 +37,17 @@
       --link: #245385;
       --accent: #4b799f;
       --panel: #e8f0f7;
-      color-scheme: light dark;
+      color-scheme: light;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #151d26;
-        --text: #edf3f8;
-        --muted: #b4c3d2;
-        --rule: #455363;
-        --link: #a1c9ef;
-        --accent: #89aecb;
-        --panel: #213243;
-      }
+    :root[data-palette="dark"] {
+      --paper: #151d26;
+      --text: #edf3f8;
+      --muted: #b4c3d2;
+      --rule: #455363;
+      --link: #a1c9ef;
+      --accent: #89aecb;
+      --panel: #213243;
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
     body {
