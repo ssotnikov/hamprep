@@ -1039,7 +1039,7 @@
     .options-list {
       display: grid;
       gap: var(--space-sm);
-      max-width: 68ch;
+      max-width: var(--bank-answer-width, 68ch);
     }
     .option-btn {
       display: flex;
@@ -1213,6 +1213,15 @@
       text-align: center;
     }
     .bank-pagination[hidden] { display: none; }
+    [data-browser-handbook] #bank-browse { --bank-answer-width: 68ch; }
+    [data-browser-handbook] .bank-pagination {
+      max-width: var(--bank-answer-width);
+      margin-block: 10px var(--space-md);
+      margin-inline: 0;
+    }
+    [data-browser-handbook] #bank-results:has(+ .bank-pagination:not([hidden])) > .question-card:last-child {
+      padding-block-end: 0;
+    }
     .pdf-figure-open {
       display: grid;
       justify-items: start;
@@ -3386,9 +3395,11 @@
       }
       [data-browser-handbook] .desktop-home .preparation-source + .preparation-source { margin: 0; }
       [data-browser-handbook] .desktop-home .quick-entry:not([hidden]) {
-        display: grid;
-        justify-items: start;
-        gap: 4px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        align-self: start;
+        gap: 4px 12px;
         margin: 0;
       }
       [data-browser-handbook] .desktop-home .quick-entry .button { width: auto; min-height: 48px; }
