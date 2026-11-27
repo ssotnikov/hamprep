@@ -1325,6 +1325,58 @@
     .exam-facts dd { margin: var(--space-xs) 0 0; font-weight: 700; font-size: 1.125rem; }
     .exam-controls { margin-top: var(--space-sm); }
     .exam-controls .button { width: 100%; }
+    .browser-exam-setup[hidden] { display: none; }
+    .browser-exam-setup:not([hidden]) {
+      display: grid;
+      gap: 12px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    .browser-exam-ticket, .browser-exam-help {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--outline-variant);
+      border-radius: 12px;
+    }
+    .browser-exam-ticket { background: var(--surface-container-low); }
+    .browser-exam-ticket .exam-facts { max-width: none; margin: 0; padding: 0; border: 0; }
+    .browser-exam-ticket .exam-controls { margin: 0; }
+    .browser-exam-help { gap: 8px; }
+    .browser-exam-help h3 { margin: 0; font-size: 1.075rem; }
+    .browser-exam-help #exam-launch-rules {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: .94rem;
+    }
+    .browser-exam-help #exam-launch-rules .inset-title { display: none; }
+    .browser-exam-help details.ref-details {
+      margin: 0;
+      padding: 0 0 4px;
+      border: 0;
+      border-bottom: 1px solid var(--outline-variant);
+      background: transparent;
+      font-size: .94rem;
+    }
+    .browser-exam-help details.ref-details p { margin: 0 0 6px; }
+    .browser-exam-help #exam-checklist-exam-open { justify-self: start; margin: 0; font-size: .94rem; }
+    .browser-exam-help #exam-cw-note { margin: 0; font-size: .88rem; }
+    .browser-exam-help #morse-practice-open:not([hidden]) { margin-bottom: 0; }
+    .browser-exam-help .exam-online { margin: 4px 0 0; font-size: .94rem; }
+    @media (min-width: 901px) {
+      [data-browser-handbook] #mock-exam.exam-setup-active {
+        width: min(100cqw, 1080px);
+        margin-inline-start: calc((100% - min(100cqw, 1080px) - var(--desktop-toc-width) - var(--space-xl)) / 2);
+      }
+      .browser-exam-setup:not([hidden]) {
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+    }
     body.exam-in-progress .page-grid { overflow: visible; }
     #mock-exam.exam-in-progress #exam-workspace { padding-top: 10px; }
     .exam-bar {
@@ -4763,6 +4815,12 @@
           </div>
 
           <p class="caption" id="exam-category">2-я категория · проверка теории</p>
+          <div class="browser-exam-setup" hidden>
+            <section class="browser-exam-ticket" aria-label="Настройки пробного билета"></section>
+            <aside class="browser-exam-help" aria-labelledby="browser-exam-help-heading">
+              <h3 id="browser-exam-help-heading">Перед реальной сдачей</h3>
+            </aside>
+          </div>
           <dl class="exam-facts">
             <div><dt>Вопросов</dt><dd id="exam-total">30</dd></div>
             <div><dt>Для зачёта</dt><dd id="exam-pass-score">25</dd></div>
@@ -4810,12 +4868,7 @@
           </div>
 
           <div class="exam-body">
-            <div id="exam-workspace">
-              <div class="inset">
-                <div class="inset-title">Порядок прохождения пробного билета</div>
-                <p>Отвечайте на вопросы в любом порядке. Ответы можно менять до завершения билета.</p>
-              </div>
-            </div>
+            <div id="exam-workspace"></div>
             <aside class="desktop-exam-map" aria-labelledby="desktop-exam-map-title">
               <h3 id="desktop-exam-map-title">Карта вопросов</h3>
               <div id="desktop-exam-numbers"></div>
@@ -4827,6 +4880,10 @@
                 <button type="button" class="button button--secondary" id="desktop-exam-marked">К отложенному вопросу</button>
               </div>
             </aside>
+          </div>
+          <div class="inset" id="exam-launch-rules">
+            <div class="inset-title">Порядок прохождения пробного билета</div>
+            <p>Отвечайте на вопросы в любом порядке. Ответы можно менять до завершения билета.</p>
           </div>
           <div class="exam-online">
             <a href="https://exam.srr.ru/">Пройти пробный тест онлайн на сайте СРР</a>
@@ -7327,7 +7384,8 @@
     let examHistory = {};
 
     const STORAGE_KEY = 'ham-prepare-ru:progress';
-    const initialExamMarkup = document.getElementById('exam-workspace').innerHTML;
+    const browserExamSetup = document.documentElement.hasAttribute('data-browser-handbook')
+      ? initBrowserExamSetup() : null;
     let examSession = newExamSession();
     let hostSave = Promise.resolve();
 
@@ -7848,7 +7906,7 @@
           : 'Практический приём телеграфа обязателен для 1-й категории',
         'exam-category': `${category}-я категория · проверка теории`,
         'exam-total': String(ticket),
-        'exam-pass-score': String(pass),
+        'exam-pass-score': browserExamSetup ? `${pass} из ${ticket}` : String(pass),
         'exam-duration': `${minutes} мин`,
         'toc-exam-label': `Пробный билет (${ticket} вопросов)`,
         'bank-heading': `Блок вопросов для ${category}-й категории`,
@@ -7894,6 +7952,7 @@
 
       const sourceSelect = document.getElementById('exam-source');
       sourceSelect.options[0].textContent = `Экзаменационный перечень (${bankCount})`;
+      if (browserExamSetup) sourceSelect.options[1].textContent = `Учебные вопросы (${STUDY_BANK.length})`;
       sourceSelect.options[1].disabled = category !== '2';
       sourceSelect.options[1].hidden = category !== '2';
       appState.examRecord = savedExam?.examRecord ?? null;
@@ -8784,6 +8843,32 @@
       return true;
     }
 
+    function initBrowserExamSetup() {
+      const exam = document.getElementById('mock-exam');
+      const setup = exam.querySelector('.browser-exam-setup');
+      const placements = [
+        [setup.querySelector('.browser-exam-ticket'), '.exam-facts', '.exam-launch .field-group', '#exam-start-controls'],
+        [setup.querySelector('.browser-exam-help'), '#exam-launch-rules', '#exam-qualification-conditions',
+          '#exam-cw-note', '#morse-practice-open', '#exam-checklist-exam-open', '.exam-online']
+      ].flatMap(([destination, ...selectors]) => selectors.map(selector => {
+        const element = exam.querySelector(selector);
+        const origin = document.createComment('Exam control position');
+        element.before(origin);
+        return {element, origin, destination};
+      }));
+      const legacyLaunch = exam.querySelector('.exam-launch');
+      return show => {
+        if (setup.hidden === !show) return;
+        for (const {element, origin, destination} of placements) {
+          if (show) destination.append(element);
+          else origin.after(element);
+        }
+        legacyLaunch.hidden = show;
+        setup.hidden = !show;
+        exam.classList.toggle('exam-setup-active', show);
+      };
+    }
+
     function renderExam() {
       const status = document.getElementById('exam-status-tag');
       const inProgress = examSession.active && !examSession.finished;
@@ -8796,6 +8881,8 @@
       document.getElementById('exam-source').disabled = inProgress;
       document.getElementById('finish-exam-btn').disabled = !inProgress;
       document.getElementById('start-exam-btn').textContent = examSession.finished ? 'Начать новый билет' : 'Начать экзамен';
+      document.getElementById('exam-launch-rules').hidden = examSession.active;
+      browserExamSetup?.(!examSession.active);
       renderMockExam();
     }
 
@@ -10373,7 +10460,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       updateExamTimerDisplay(examSession.secondsLeft);
 
       if (!examSession.active) {
-        ws.innerHTML = initialExamMarkup;
+        ws.textContent = '';
         return;
       }
 
@@ -12061,7 +12148,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       document.addEventListener('focusin', event => {
         const target = event.target;
         if (!target.matches('button, a[href], summary, input, select, textarea, .feedback-box')
-          || !target.closest('.page-grid > header, .exam-launch, .exam-question-actions, .handbook-chapters, #bank-browse, #bank-pass-workspace, #voice-exchanges, #tools-index')) return;
+          || !target.closest('.page-grid > header, .exam-launch, .browser-exam-setup, .exam-question-actions, .handbook-chapters, #bank-browse, #bank-pass-workspace, #voice-exchanges, #tools-index')) return;
         requestAnimationFrame(() => {
           if (document.activeElement !== target) return;
           const bounds = target.getBoundingClientRect();
