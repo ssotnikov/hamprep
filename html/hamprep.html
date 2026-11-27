@@ -3295,7 +3295,7 @@
     [data-browser-handbook]:not([data-handbook-ready]) #home :is(
       .desktop-home, .home-category, #saved-open, .desktop-practice-links, .home-exam-facts
     ) { visibility: hidden; }
-    .browser-brand, .version-dev, .browser-routes, .desktop-settings, .desktop-home,
+    .browser-brand, .browser-routes, .desktop-settings, .desktop-home,
     .desktop-practice-links, .browser-topics, .rustore-badge, #desktop-next-title { display: none; }
     [data-browser-handbook] .appearance-actions { gap: 7px; }
     [data-browser-handbook] .appearance-actions .toolbar-icon,
@@ -3392,7 +3392,6 @@
         text-decoration: none;
       }
       [data-browser-handbook] .version-group .app-version { display: block; margin: 2px 0 0; }
-      [data-browser-handbook] .version-dev { display: inline; }
       [data-browser-handbook][data-desktop-home-pending] #home { visibility: hidden; }
       [data-browser-handbook] .desktop-home:not([hidden]) {
         display: grid;
@@ -3714,7 +3713,7 @@
           <button class="about-button toolbar-icon" id="about-button" type="button" title="О приложении" aria-label="О приложении" aria-haspopup="dialog"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 9a10 10 0 0 0 0 14m12-14a10 10 0 0 1 0 14M6.5 6a14 14 0 0 0 0 20m19-20a14 14 0 0 1 0 20" fill="none" stroke="#4785c5" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="12" r="1.75" fill="#edac2d"/><path d="M16 16v7" stroke="#4785c5" stroke-width="2.8" stroke-linecap="round"/></svg></button>
           <div class="version-copy">
             <a class="browser-brand" href="#home">Радиоэкзамен</a>
-            <span class="app-version">Версия <span id="app-version">разработка</span> <span class="version-dev">(в разработке)</span></span>
+            <span class="app-version">Версия <span id="app-version">разработка</span></span>
           </div>
         </div>
         <nav class="browser-routes" aria-label="Основные разделы">
