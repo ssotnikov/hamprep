@@ -1215,9 +1215,27 @@
     .bank-pagination[hidden] { display: none; }
     [data-browser-handbook] #bank-browse { --bank-answer-width: 68ch; }
     [data-browser-handbook] .bank-pagination {
+      --bank-page-highlight: #ded0ef;
+      column-gap: clamp(12px, 3vw, 32px);
       max-width: var(--bank-answer-width);
       margin-block: 10px var(--space-md);
       margin-inline: 0;
+      border-color: #c8b8dc;
+      background: #eee8f7;
+    }
+    [data-browser-handbook][data-palette="dark"] .bank-pagination {
+      --bank-page-highlight: #48385e;
+      border-color: #66547e;
+      background: #332943;
+    }
+    [data-browser-handbook] .bank-pagination .button:focus-visible {
+      background: var(--bank-page-highlight);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      [data-browser-handbook] .bank-pagination .button:hover:not(:disabled) {
+        background: var(--bank-page-highlight);
+      }
+      [data-browser-handbook] .bank-pagination .button:disabled { background: transparent; }
     }
     [data-browser-handbook] #bank-results:has(+ .bank-pagination:not([hidden])) > .question-card:last-child {
       padding-block-end: 0;
