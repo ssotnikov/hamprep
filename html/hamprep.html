@@ -1369,10 +1369,6 @@
     .browser-exam-help #morse-practice-open:not([hidden]) { margin-bottom: 0; }
     .browser-exam-help .exam-online { margin: 4px 0 0; font-size: .94rem; }
     @media (min-width: 901px) {
-      [data-browser-handbook] #mock-exam:is(.exam-setup-active, .exam-result-active) {
-        width: min(100cqw, 1080px);
-        margin-inline-start: calc((100% - min(100cqw, 1080px) - var(--desktop-toc-width) - var(--space-xl)) / 2);
-      }
       .browser-exam-setup:not([hidden]) {
         grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
         gap: 20px;
@@ -3415,9 +3411,17 @@
         container-type: inline-size;
       }
       [data-browser-handbook] .handbook-shell > main {
+        --desktop-exam-width: min(100cqw, 1080px);
         width: min(100%, 76ch);
         justify-self: center;
       }
+      [data-browser-handbook] body.exam-in-progress .handbook-shell > main { --desktop-exam-width: 100cqw; }
+      [data-browser-handbook] #mock-exam,
+      [data-browser-handbook] #mock-exam ~ :is(.study-section, .page-footer) {
+        margin-inline-start: calc((100% - var(--desktop-exam-width) - var(--desktop-toc-width) - var(--space-xl)) / 2);
+      }
+      [data-browser-handbook] #mock-exam { width: var(--desktop-exam-width); }
+      [data-browser-handbook] #mock-exam ~ :is(.study-section, .page-footer) { width: min(100%, var(--desktop-exam-width)); }
       [data-browser-handbook] .toc-aside {
         display: block;
         border-top: 0;
@@ -3486,8 +3490,6 @@
         font-weight: 750;
       }
       [data-browser-handbook] #mock-exam.exam-in-progress {
-        width: 100cqw;
-        margin-inline-start: calc((100% - 100cqw - var(--desktop-toc-width) - var(--space-xl)) / 2);
         min-height: calc(100vh - var(--pinned-top-height));
       }
       [data-browser-handbook] #mock-exam.exam-in-progress :is(
