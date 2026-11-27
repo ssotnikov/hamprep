@@ -13637,5 +13637,60 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       document.documentElement.dataset.handbookReady = 'true';
     });
   </script>
+  <script id="web-visit-counter">
+    (() => {
+      if (location.origin !== 'https://hamprep.ssotnikov.pro' || location.pathname !== '/' || window !== window.top) return;
+
+      const moscowDate = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+
+      function openVisitStorage() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open('radioexam-daily-visit', 1);
+          request.onupgradeneeded = () => request.result.createObjectStore('date');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      function claimDay(database, day) {
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction('date', 'readwrite');
+          const store = transaction.objectStore('date');
+          const previous = store.get('last');
+          let isFirst = false;
+          previous.onsuccess = () => {
+            isFirst = !previous.result || previous.result < day;
+            if (isFirst) store.put(day, 'last');
+          };
+          transaction.oncomplete = () => resolve(isFirst);
+          transaction.onabort = () => reject(transaction.error);
+        });
+      }
+
+      async function countVisit() {
+        if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+        let database;
+        try {
+          database = await openVisitStorage();
+          if (await claimDay(database, moscowDate.format(new Date()))) {
+            await fetch('/__visits', {
+              method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+              cache: 'no-store', keepalive: true
+            });
+          }
+        } catch {
+          // Skip counting if storage or the connection is unavailable.
+        } finally {
+          database?.close();
+        }
+      }
+
+      window.addEventListener('pageshow', countVisit);
+      window.addEventListener('online', countVisit);
+      document.addEventListener('visibilitychange', countVisit);
+    })();
+  </script>
 </body>
 </html>

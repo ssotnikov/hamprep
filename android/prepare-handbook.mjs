@@ -20,6 +20,7 @@ const versionedHandbook = input.replace(versionLabel, (_label, tagStart, tagEnd)
 const handbook = versionedHandbook
   // Keep WebView links in the main frame so HandbookClient can dispatch them externally.
   .replace(/(<a\b[^>]*?) target="_blank"/gi, '$1')
+  .replace(/<script id="web-visit-counter">[\s\S]*?<\/script>/, '')
   .replace(/^\s*<link[^>]+href="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>/gm, '')
   .replace('</head>', `<style>\n${mobileStyle}</style>\n</head>`)
   .replace(scriptPattern, '<script src="handbook.js"></script>');
