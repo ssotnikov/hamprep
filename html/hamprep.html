@@ -1326,6 +1326,7 @@
     .exam-controls { margin-top: var(--space-sm); }
     .exam-controls .button { width: 100%; }
     .browser-exam-setup[hidden] { display: none; }
+    #browser-exam-back-result[hidden] { display: none; }
     .browser-exam-setup:not([hidden]) {
       display: grid;
       gap: 12px;
@@ -1368,7 +1369,7 @@
     .browser-exam-help #morse-practice-open:not([hidden]) { margin-bottom: 0; }
     .browser-exam-help .exam-online { margin: 4px 0 0; font-size: .94rem; }
     @media (min-width: 901px) {
-      [data-browser-handbook] #mock-exam.exam-setup-active {
+      [data-browser-handbook] #mock-exam:is(.exam-setup-active, .exam-result-active) {
         width: min(100cqw, 1080px);
         margin-inline-start: calc((100% - min(100cqw, 1080px) - var(--desktop-toc-width) - var(--space-xl)) / 2);
       }
@@ -1484,6 +1485,17 @@
       border-top: 1px solid var(--outline-variant);
     }
     .exam-question-actions .button { padding: 4px 8px; text-align: center; overflow-wrap: break-word; }
+    .browser-exam-finish-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--outline-variant);
+    }
+    .browser-exam-finish-row .button { margin-inline-start: auto; }
     .exam-nav-grid {
       display: flex;
       flex-wrap: wrap;
@@ -2586,6 +2598,45 @@
     .exam-verdict-counts dd { margin: 2px 0 0; font-weight: 700; }
     .exam-result-actions { display: grid; gap: 8px; margin-top: 12px; }
     .exam-result-actions .button { width: 100%; margin: 0; }
+    [data-browser-handbook] .exam-result-active > :is(.exam-heading-row, #exam-category, .exam-facts, #exam-cw-note, .exam-launch, .exam-online),
+    [data-browser-handbook] .exam-setup-active > .exam-body { display: none; }
+    .browser-exam-result-context { margin: 0 0 12px; }
+    [data-browser-handbook] .exam-result-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 24px;
+      padding: var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--appearance-radius);
+      background: var(--surface-container-low);
+    }
+    [data-browser-handbook] .exam-result-panel .exam-verdict {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding: 0;
+      border: 0;
+    }
+    [data-browser-handbook] .exam-result-panel .exam-verdict-counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    [data-browser-handbook] .exam-result-panel .exam-verdict-counts div {
+      padding-inline-start: 8px;
+      border-inline-start: 1px solid var(--outline-variant);
+    }
+    [data-browser-handbook] .exam-result-panel .exam-result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 0 0 auto;
+    }
+    [data-browser-handbook] .exam-result-panel .exam-result-actions .button { width: auto; }
     .exam-result-questions h3 { margin: 16px 0 6px; }
     .exam-history-return { width: 100%; margin-bottom: 8px; }
     .home-heading { font-size: clamp(1.45rem, 1.2rem + 1.25vw, 2.5rem); margin: 16px 0 12px; }
@@ -4816,7 +4867,9 @@
 
           <p class="caption" id="exam-category">2-я категория · проверка теории</p>
           <div class="browser-exam-setup" hidden>
-            <section class="browser-exam-ticket" aria-label="Настройки пробного билета"></section>
+            <section class="browser-exam-ticket" aria-label="Настройки пробного билета">
+              <button type="button" class="button button--secondary" id="browser-exam-back-result" hidden>К результату</button>
+            </section>
             <aside class="browser-exam-help" aria-labelledby="browser-exam-help-heading">
               <h3 id="browser-exam-help-heading">Перед реальной сдачей</h3>
             </aside>
@@ -8857,10 +8910,17 @@
         return {element, origin, destination};
       }));
       const legacyLaunch = exam.querySelector('.exam-launch');
+      const back = document.getElementById('browser-exam-back-result');
+      back.addEventListener('click', () => {
+        renderExam();
+        revealBelowTopbar(document.getElementById('exam-result-summary'));
+      });
       return show => {
+        back.hidden = !show || !examSession.finished;
         if (setup.hidden === !show) return;
         for (const {element, origin, destination} of placements) {
-          if (show) destination.append(element);
+          if (show && destination === back.parentElement) back.before(element);
+          else if (show) destination.append(element);
           else origin.after(element);
         }
         legacyLaunch.hidden = show;
@@ -8869,20 +8929,22 @@
       };
     }
 
-    function renderExam() {
+    function renderExam(showNewSetup = false) {
       const status = document.getElementById('exam-status-tag');
       const inProgress = examSession.active && !examSession.finished;
       status.textContent = inProgress ? 'Идет тестирование' : '';
       status.hidden = !inProgress;
       document.body.classList.toggle('exam-in-progress', inProgress);
-      document.getElementById('mock-exam').classList.toggle('exam-in-progress', inProgress);
+      const exam = document.getElementById('mock-exam');
+      exam.classList.toggle('exam-in-progress', inProgress);
+      exam.classList.toggle('exam-result-active', Boolean(browserExamSetup && examSession.finished && !showNewSetup));
       document.getElementById('exam-bar').hidden = !inProgress;
       document.getElementById('exam-start-controls').hidden = inProgress;
       document.getElementById('exam-source').disabled = inProgress;
       document.getElementById('finish-exam-btn').disabled = !inProgress;
       document.getElementById('start-exam-btn').textContent = examSession.finished ? 'Начать новый билет' : 'Начать экзамен';
-      document.getElementById('exam-launch-rules').hidden = examSession.active;
-      browserExamSetup?.(!examSession.active);
+      document.getElementById('exam-launch-rules').hidden = examSession.active && !showNewSetup;
+      browserExamSetup?.(!examSession.active || showNewSetup);
       renderMockExam();
     }
 
@@ -9698,6 +9760,11 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       const workspace = document.getElementById('exam-workspace');
       workspace.addEventListener('click', event => {
         if (!examSession.finished) return;
+        if (event.target.closest('[data-browser-new-exam]')) {
+          renderExam(true);
+          revealBelowTopbar(document.getElementById('exam-heading'));
+          return;
+        }
         const jump = event.target.closest('[data-review-outcome]');
         if (jump) {
           openExamReviewCard(workspace.querySelector('[data-outcome="' + jump.dataset.reviewOutcome + '"]'));
@@ -10416,23 +10483,35 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       const historyBack = examHistoryReturn?.category === category && examHistoryReturn.attemptId === examSession.id
         ? '<button type="button" class="button button--secondary exam-history-return" data-exam-history="return" aria-haspopup="dialog">К истории попыток</button>'
         : '';
+      const context = browserExamSetup
+        ? `<p class="caption browser-exam-result-context">${category}-я категория · ${examHistorySourceLabel(examSession.source)}</p>`
+        : '';
+      const newTicket = browserExamSetup
+        ? '<button type="button" class="button button--secondary" data-browser-new-exam>Начать новый билет</button>'
+        : '';
       return `
         <section id="exam-result-summary" tabindex="-1" aria-labelledby="exam-result-title">
           <h2 id="exam-result-title">Результат экзамена</h2>
-          <div class="exam-verdict">
-            <p class="exam-verdict-status${passed ? ' is-passed' : ''}">Теория ${passed ? 'зачтена' : 'не зачтена'}</p>
-            <p class="exam-score"><strong>${score} из ${total}</strong> верно</p>
-            <p class="caption">Для зачета — ${qualification.pass} верных ответов</p>
-            <dl class="exam-verdict-counts">
-              <div><dt>Ошибки</dt><dd>${wrong}</dd></div>
-              <div><dt>Пропущено</dt><dd>${skipped}</dd></div>
-            </dl>
-          </div>
-          <div class="exam-result-actions">
-            ${primary}
-            ${wrong && skipped ? skippedButton : ''}
-            <button type="button" class="button button--secondary" data-exam-history aria-haspopup="dialog">История попыток</button>
-            <button type="button" class="button button--secondary" data-exam-export="current">Экспорт в HTML</button>
+          ${context}
+          <div class="exam-result-panel">
+            <div class="exam-verdict">
+              <div>
+                <p class="exam-verdict-status${passed ? ' is-passed' : ''}">Теория ${passed ? 'зачтена' : 'не зачтена'}</p>
+                <p class="exam-score"><strong>${score} из ${total}</strong> верно</p>
+                <p class="caption">Для зачета — ${qualification.pass} верных ответов</p>
+              </div>
+              <dl class="exam-verdict-counts">
+                <div><dt>Ошибки</dt><dd>${wrong}</dd></div>
+                <div><dt>Пропущено</dt><dd>${skipped}</dd></div>
+              </dl>
+            </div>
+            <div class="exam-result-actions">
+              ${primary}
+              ${wrong && skipped ? skippedButton : ''}
+              ${newTicket}
+              <button type="button" class="button button--secondary" data-exam-history aria-haspopup="dialog">История попыток</button>
+              <button type="button" class="button button--secondary" data-exam-export="current">Экспорт в HTML</button>
+            </div>
           </div>
         </section>
         <section class="exam-result-questions" aria-labelledby="exam-result-questions">
@@ -10539,6 +10618,13 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         html += `<button type="button" class="${nextClass}" onclick="selectExamQuestionIndex(${examSession.currentIndex + 1})">Следующий вопрос</button>`;
       }
       html += `</div>`;
+
+      if (browserExamSetup && !examSession.finished) {
+        html += `<div class="browser-exam-finish-row">
+          <span class="caption" role="status">${counts.answered === counts.total ? 'На все вопросы даны ответы' : ''}</span>
+          <button type="button" class="button button--secondary" data-browser-finish>Завершить</button>
+        </div>`;
+      }
 
       ws.innerHTML = html;
     }
@@ -12076,7 +12162,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
           const visibleBottom = Math.min(window.innerHeight, webFooter.getBoundingClientRect().top);
           enteringReading = firstChapterTop > visibleTop && firstChapterTop < visibleBottom;
           let showTopics = route === '#sec-1' || enteringReading;
-          if (showTopics && exam.matches('.exam-setup-active, .exam-in-progress')) {
+          if (showTopics && exam.matches('.exam-setup-active, .exam-in-progress, .exam-result-active')) {
             const examBounds = exam.getBoundingClientRect();
             const topicsBounds = desktopTopics.getBoundingClientRect();
             showTopics = examBounds.top >= topicsBounds.bottom || examBounds.left >= topicsBounds.right;
@@ -12114,7 +12200,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         if (!target) return;
         const selector = /^#sec-[1-8]$/.test(hash) ? '.section-head h2' : {
           '#home': '.home-heading',
-          '#mock-exam': '#exam-heading',
+          '#mock-exam': target.matches('.exam-result-active') ? '#exam-result-title' : '#exam-heading',
           '#study-practice': '#bank-browse:not([hidden]) h2, #bank-pass-workspace:not([hidden]) h2',
           '#voice-exchanges': '#voice-exchanges-heading',
           '#practical-index': '#practical-index-title',
@@ -12378,6 +12464,9 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       }
 
       document.getElementById('finish-exam-btn').addEventListener('click', () => requestFinish(false));
+      document.getElementById('exam-workspace').addEventListener('click', event => {
+        if (event.target.closest('[data-browser-finish]')) requestFinish(false);
+      });
       document.getElementById('home-finish-exam').addEventListener('click', () => requestFinish(true));
     }
 
