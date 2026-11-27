@@ -12033,7 +12033,8 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         end: document.querySelector(end),
         link: bottomPanel.querySelector(`a[href="${start}"]`)
       }));
-      const firstChapter = sections[0].start;
+      const {start: firstChapter, end: exam} = sections[0];
+      const desktopTopics = document.getElementById('desktop-topics');
       let currentSection;
       let framePending = false;
       const topButton = document.getElementById('to-top');
@@ -12074,7 +12075,13 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
           const firstChapterTop = firstChapter.getBoundingClientRect().top;
           const visibleBottom = Math.min(window.innerHeight, webFooter.getBoundingClientRect().top);
           enteringReading = firstChapterTop > visibleTop && firstChapterTop < visibleBottom;
-          root.toggleAttribute('data-desktop-reading', route === '#sec-1' || enteringReading);
+          let showTopics = route === '#sec-1' || enteringReading;
+          if (showTopics && exam.matches('.exam-setup-active, .exam-in-progress')) {
+            const examBounds = exam.getBoundingClientRect();
+            const topicsBounds = desktopTopics.getBoundingClientRect();
+            showTopics = examBounds.top >= topicsBounds.bottom || examBounds.left >= topicsBounds.right;
+          }
+          root.toggleAttribute('data-desktop-reading', showTopics);
           const selected = route || (enteringReading ? '#sec-1' : firstChapterTop > visibleTop ? '#home' : '');
           for (const link of browserLinks) {
             if (link.hash === selected) link.setAttribute('aria-current', 'location');
