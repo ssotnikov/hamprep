@@ -12310,19 +12310,25 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
 
       function pushHash(hash) {
         if (location.hash === hash) return;
-        if (wide?.matches) {
+        if (browser && (wide.matches || hash === '#study-practice')) {
           history.replaceState({...history.state, readingOffset: window.scrollY, readingWidth: window.innerWidth}, '');
         }
         history.pushState(null, '', hash);
       }
 
-      function revealDesktopRoute(hash, focus) {
+      function savedReadingOffset(state) {
+        if (state?.readingWidth === window.innerWidth && Number.isFinite(state.readingOffset)) {
+          return state.readingOffset;
+        }
+      }
+
+      function revealBrowserRoute(hash, focus) {
         const target = document.getElementById(hash.slice(1));
         if (!target) return;
         const selector = /^#sec-[1-8]$/.test(hash) ? '.section-head h2' : {
           '#home': '.home-heading',
           '#mock-exam': target.matches('.exam-result-active') ? '#exam-result-title' : '#exam-heading',
-          '#study-practice': '#bank-browse:not([hidden]) h2, #bank-pass-workspace:not([hidden]) h2',
+          '#study-practice': '#bank-browse:not([hidden]) #bank-heading, #bank-pass-workspace:not([hidden]) #bank-pass-title',
           '#voice-exchanges': '#voice-exchanges-heading',
           '#practical-index': '#practical-index-title',
           '#tools-index': '#tools-index-title'
@@ -12387,7 +12393,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       }
       window.addEventListener('hashchange', () => {
         navigating = true;
-        if (!wide?.matches) updateAfterAnchor();
+        if (!wide?.matches && (!browser || savedReadingOffset(history.state) === undefined)) updateAfterAnchor();
         else scheduleNavigationUpdate();
       });
       window.addEventListener('load', () => {
@@ -12400,10 +12406,11 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         window.addEventListener('wheel', markInteraction, {once: true, passive: true});
         window.addEventListener('keydown', markInteraction, {once: true});
         window.addEventListener('popstate', ({state}) => {
-          if (!wide.matches || state?.readingWidth !== window.innerWidth || !Number.isFinite(state.readingOffset)) return;
+          const offset = savedReadingOffset(state);
+          if (offset === undefined) return;
           requestAnimationFrame(() => {
             readingTools.suspend();
-            window.scrollTo({top: state.readingOffset, behavior: 'instant'});
+            window.scrollTo({top: offset, behavior: 'instant'});
             scheduleNavigationUpdate();
           });
         });
@@ -12412,12 +12419,14 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         const link = event.target.closest('a[href^="#"]');
         if (!link || event.defaultPrevented || event.button !== 0
           || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-        if (browser && (link.closest('.desktop-practice-links') || wide.matches && (
+        const compactBank = browser && !wide.matches && link.hash === '#study-practice'
+          && link.closest('.home-actions, .sections-panel');
+        if (browser && (compactBank || link.closest('.desktop-practice-links') || wide.matches && (
           link.closest('.browser-routes') || link.matches('.browser-brand, .desktop-exam-return, #home-start, #home-exam-resume')
         ))) {
           event.preventDefault();
           navigating = true;
-          revealDesktopRoute(link.hash, true);
+          revealBrowserRoute(link.hash, true);
           return;
         }
         if (link.hash !== '#mock-exam') return;
@@ -12465,11 +12474,12 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       measureBars();
       updateNavigation();
       return () => {
-        if (!wide?.matches || !initialHash || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+        const canRevealInitialRoute = () => browser && (wide.matches || initialHash === '#study-practice');
+        if (!initialHash || !canRevealInitialRoute() || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
         const afterLoad = () => requestAnimationFrame(() => {
-          if (!wide.matches || navigating || initialHash !== location.hash) return;
+          if (!canRevealInitialRoute() || navigating || initialHash !== location.hash) return;
           measureBars();
-          revealDesktopRoute(initialHash, false);
+          revealBrowserRoute(initialHash, false);
         });
         if (document.readyState === 'complete') afterLoad();
         else window.addEventListener('load', afterLoad, {once: true});
