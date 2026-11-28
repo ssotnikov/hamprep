@@ -3430,16 +3430,21 @@
         background: var(--background);
       }
       [data-browser-handbook] .desktop-home .preparation-source + .preparation-source { margin: 0; }
-      [data-browser-handbook] .desktop-home .quick-entry:not([hidden]) {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
+      [data-browser-handbook] .desktop-home .quick-entry {
         align-self: start;
-        gap: 4px 12px;
         margin: 0;
       }
-      [data-browser-handbook] .desktop-home .quick-entry .button { width: auto; min-height: 48px; }
-      [data-browser-handbook] .desktop-home .quick-entry small { margin: 0; }
+      [data-browser-handbook] .desktop-home .quick-entry .button {
+        display: inline-grid;
+        justify-items: start;
+        gap: 2px;
+        width: auto;
+        max-width: 100%;
+        padding-block: 5px;
+        line-height: 1.2;
+        text-align: start;
+      }
+      [data-browser-handbook] .desktop-home .quick-entry small { margin: 0; font-size: .8rem; font-weight: 400; }
       [data-browser-handbook] .desktop-home .desktop-practice-links { align-self: start; margin: 0; }
       [data-browser-handbook] .desktop-settings:not([hidden]) {
         display: block;
@@ -3865,7 +3870,7 @@
         <a class="button button--secondary" href="#tools-index">Инструменты</a>
       </nav>
       <div class="quick-entry" id="home-quick-entry">
-        <button type="button" class="button button--secondary" id="quick-study-open" aria-haspopup="dialog" aria-describedby="home-quick-caption">Короткая тренировка</button>
+        <button type="button" class="button button--secondary" id="quick-study-open" aria-haspopup="dialog" aria-labelledby="home-quick-title" aria-describedby="home-quick-caption"><span id="home-quick-title">Короткая тренировка</span></button>
         <small id="home-quick-caption">5 вводных вопросов</small>
       </div>
       <small class="reading-save-status" id="reading-save-status" role="status"></small>
@@ -3937,6 +3942,7 @@
               [next, '.home-category', '.home-exam-facts', '.home-primary', '.home-actions', '#home-review-secondary'],
               [progress, '#global-progress-panel'],
               [board, '.desktop-practice-links', '#home-quick-entry'],
+              [document.getElementById('quick-study-open'), '#home-quick-caption'],
               [settings, '.preparation-settings']
             ].flatMap(([destination, ...selectors]) => selectors.map(selector => {
               const element = document.querySelector(selector);
@@ -8124,7 +8130,7 @@
       quickEntry.hidden = active;
       if (!quickEntry.hidden) {
         const {questions} = selectShortPractice(PDF_BANK, appState.bankAnswers, examSession);
-        document.getElementById('home-quick-caption').textContent = !questions.length ? 'Все доступные вопросы уже пройдены.'
+        document.getElementById('home-quick-caption').textContent = !questions.length ? 'Все доступные вопросы уже пройдены'
           : introductory && questions.length === 5 ? '5 вводных вопросов' : shortPracticeCount(questions.length) + ' на сегодня';
       }
     }
