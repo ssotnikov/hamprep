@@ -1665,16 +1665,38 @@
       gap: 6px;
       min-height: 36px;
       padding: 4px 9px;
-      border: 1px solid var(--outline-variant);
+      border: 1px solid transparent;
       border-radius: 8px;
       text-decoration: none;
     }
     .author-support svg { width: 18px; height: 18px; flex: none; }
-    [data-browser-handbook] .author-support:focus-visible { background: var(--scheme-selected); }
-    @media (hover: hover) and (pointer: fine) {
-      [data-browser-handbook] .author-support:hover { background: var(--scheme-selected); }
+    [data-browser-handbook] .web-footer-links .author-support:focus-visible {
+      border-color: var(--outline-variant);
+      background: var(--scheme-selected);
+      outline: none;
     }
-    [data-browser-handbook] .about-support { margin-block: 0 12px; font-size: .85rem; }
+    [data-browser-handbook] .about-support {
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      margin-block: 0 12px;
+      padding: 7px clamp(12px, 4vw, 24px);
+      border: 0;
+      border-radius: 999px;
+      background: #005bff;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .about-support svg { width: 24px; height: 24px; }
+    [data-browser-handbook] .about-support:focus-visible { background: #0049d6; outline: none; }
+    @media (hover: hover) and (pointer: fine) {
+      [data-browser-handbook] .web-footer-links .author-support:hover {
+        border-color: var(--outline-variant);
+        background: var(--scheme-selected);
+      }
+      [data-browser-handbook] .about-support:hover { background: #0049d6; }
+    }
     @media (min-width: 901px) {
       [data-browser-handbook] .web-footer-links .author-support {
         align-self: center;
