@@ -9203,7 +9203,7 @@
       }
       examSession.answers[qid] = optIdx;
       renderMockExam();
-      if (document.querySelector('.desktop-exam-map').getClientRects().length) {
+      if (browserExamSetup) {
         document.querySelector('#exam-workspace .option-btn.is-selected')?.focus({preventScroll: true});
       }
       persistState();
@@ -10667,13 +10667,14 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       let html = '';
       const { questions, answers, currentIndex } = examSession;
       const counts = getExamCounts(examSession);
+      const allAnswered = counts.answered === counts.total;
 
       if (examSession.finished) {
         html += renderExamResult(counts, opened);
       } else {
         if (document.documentElement.hasAttribute('data-browser-handbook')) {
           document.getElementById('desktop-exam-numbers').innerHTML = renderExamQuestionGrid(true);
-          document.getElementById('desktop-exam-unanswered').disabled = counts.answered === counts.total;
+          document.getElementById('desktop-exam-unanswered').disabled = allAnswered;
           document.getElementById('desktop-exam-marked').disabled = !examSession.marked.length;
         }
         document.getElementById('exam-question-number').textContent = `Вопрос ${currentIndex + 1} из ${counts.total}`;
@@ -10735,15 +10736,15 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         html += `<button type="button" class="button button--secondary" onclick="selectExamQuestionIndex(${examSession.currentIndex - 1})">Предыдущий вопрос</button>`;
       }
       if (examSession.currentIndex < examSession.questions.length - 1) {
-        const nextClass = examSession.finished ? 'button button--secondary' : 'button';
+        const nextClass = examSession.finished || (browserExamSetup && allAnswered) ? 'button button--secondary' : 'button';
         html += `<button type="button" class="${nextClass}" onclick="selectExamQuestionIndex(${examSession.currentIndex + 1})">Следующий вопрос</button>`;
       }
       html += `</div>`;
 
       if (browserExamSetup && !examSession.finished) {
         html += `<div class="browser-exam-finish-row">
-          <span class="caption" role="status">${counts.answered === counts.total ? 'На все вопросы даны ответы' : ''}</span>
-          <button type="button" class="button button--secondary" data-browser-finish>Завершить</button>
+          <span class="caption" role="status">${allAnswered ? 'На все вопросы даны ответы' : ''}</span>
+          <button type="button" class="button${allAnswered ? '' : ' button--secondary'}" data-browser-finish>Завершить</button>
         </div>`;
       }
 
