@@ -2,4 +2,5 @@
 <full-backup-content>
     <exclude domain="sharedpref" path="study_reminders.xml" />
     <exclude domain="sharedpref" path="exam_export_profile.xml" />
+    <exclude domain="sharedpref" path="daily_launch_count.xml" />
 </full-backup-content>

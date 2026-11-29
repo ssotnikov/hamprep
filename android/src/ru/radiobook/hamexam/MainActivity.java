@@ -132,6 +132,12 @@ public final class MainActivity extends AppActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        DailyLaunchCount.record(this);
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         reminders.refresh();
