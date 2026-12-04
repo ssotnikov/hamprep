@@ -2468,6 +2468,12 @@
     [data-browser-handbook] .about-release-notes { display: inline-block; }
     .about-dialog-content p { margin: 0 0 10px; font-size: .875rem; line-height: 1.48; }
     .about-dialog-content p:last-child { margin-bottom: 0; }
+    .about-privacy { display: none; }
+    :root:not([data-browser-handbook]) .about-dialog-content .about-privacy {
+      display: block;
+      margin: 0 0 12px;
+    }
+    .about-privacy a { display: inline-flex; min-height: 44px; align-items: center; }
     .about-course { margin-bottom: 12px; padding-top: 10px; border-top: 1px solid var(--scheme-border); font-size: .875rem; }
     .about-course h3 { margin: 0 0 3px; font: inherit; font-weight: 700; }
     .about-course-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -5837,6 +5843,7 @@
           <div class="about-meta">(C) 2026 Сергей Сотников, MIT License</div>
         </div>
       </div>
+      <p class="about-privacy"><a href="https://hamprep.ssotnikov.pro/privacy/">Политика конфиденциальности</a></p>
       <p class="about-authors"><strong>Авторы</strong><br>Сергей Сотников (<a href="https://t.me/ssotnikov">@ssotnikov</a>) — Эксперт по Кибербезопасности СберТех<br>Вадим Федоров R2BMX (<a href="https://t.me/r2bmx">@r2bmx</a>) — Старший преподаватель кафедры КБ-1, РТУ МИРЭА</p>
       <a class="author-support about-support" href="https://finance.ozon.ru/apps/sbp/ozonbankpay/01a1de84-8df3-7cc8-b8c8-1e27bc5bdb8b">
         <svg viewBox="0 0 24 24" aria-hidden="true">
