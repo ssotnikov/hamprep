@@ -9,7 +9,7 @@
 
 # Радиоэкзамен для Android и ПК
 
-<a href="https://www.rustore.ru/catalog/app/ru.radiobook.hamexam"><img src="android/assets/rustore-badge-light.svg" alt="Скачайте из RuStore" width="188"></a>
+<a href="https://www.rustore.ru/catalog/app/ru.radiobook.hamexam"><img src="android/assets/rustore-badge-light.svg" alt="Скачать «Радиоэкзамен» из RuStore" width="188"></a>
 
 Приложение помогает подготовиться к квалификационному экзамену радиолюбителя на 1–4-ю категории. Выберите свою категорию, изучайте теорию, отрабатывайте радиообмен и проверяйте готовность на пробном экзамене. Учебные материалы, задания и встроенное аудио доступны без интернета.
 

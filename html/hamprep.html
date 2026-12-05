@@ -3360,25 +3360,12 @@
     [data-browser-handbook] .appearance-actions .toolbar-icon,
     [data-browser-handbook] #find-toggle { margin: 0; }
     [data-browser-handbook] .rustore-badge {
-      position: relative;
       display: flex;
       flex: none;
       overflow: hidden;
       border-radius: 5px;
     }
     .rustore-badge svg { display: block; flex: none; }
-    .rustore-soon {
-      position: absolute;
-      top: 7px;
-      right: -10px;
-      width: 56px;
-      padding-block: 1px;
-      transform: rotate(25deg);
-      background: #b91c2b;
-      color: white;
-      font: 700 9px/1.1 system-ui, sans-serif;
-      text-align: center;
-    }
     .rustore-badge .rustore-badge-dark,
     [data-palette="dark"] .rustore-badge .rustore-badge-light { display: none; }
     [data-palette="dark"] .rustore-badge .rustore-badge-dark { display: block; }
@@ -3867,7 +3854,7 @@
           <button class="toolbar-icon" id="stepik-toggle" type="button" aria-label="Курсы Stepik" aria-expanded="false" aria-controls="stepik-courses" title="Курсы Stepik">
             <img class="stepik-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA7FJREFUeNrsnI2xojAQx+M1oCVQgh2cdmAJ2IEl0IElYAdcB3gVaAdqBdiBlz9DZngePrLJJiw8dmZnnPcEkp+bZD8SFmoY2TT6W2vSaJfcG/2r9ar1j5qwAEiutdL6ctSqucdmamBKDyiftBw7qCQQmC5QydjgpJ5DyWXopWOBk0cE8665ZDArrcWAcIwWTVvEwbkIgGP0IgmSNDiiIEmFIwKSdDgskBYecOB/rFk8yc1GJUlSax1f3O+1ns9nrh8TYcpW63M0lrNer195nr+qqnp9EvwP39EARzPcvOGsVqu601QpiqK+VjIkbziwmu8spk9wLe4hEdLgcIyUZSluuImBc7lcOIYZK6SpwmGBNHU43pCKHwCnHeDGS1lQ4dxut1eapjUI7SzWn3F9JDjkVEkaE84nCPhbRDhGe5NuiU8mkAvOgFq9p2/fYzHnRLiGo7SPonSH7YKj61Vtt1v1fNLCI8RrJnZrC+I23JN6vw45N3FbZ/VBrOUcDod6rrIJSRhit04jKSXCQWdtwDDHbiWL9YSGk2WZl4vgGbutvZb10HBcIn5mSF+WfdLKhY6OAU7bz3IYbpWBs6PSxfgeCxwjuK/rZJ1RLsKkOTY4RuClEwFl5NXLthMx4FBjPQcrqlezG+Uim0aFhoMh3rYGW1cAbScCAhve4YVGhITzyQrwTBtIDiua/ZcRZfcJvhMbDqV9Dl62YnXcbK2HG46xoj5BHyh9/sWd3bcJFnVnlf61re95Op3Ufr8frL7OOsR2u110yxEzxGwm6e+81pBwQk7SQZb59i/lUk2lwsEzQy3zQRxFY002DY8Bx8dRDBZqhI6ZKHAc55/MKRdECValwEGbfTKLpHQH3HyOmlcsOFTv/j3dESVhNiQcjoRZlJRrlxyPR4lwOhP3Tkl7DDdsSXFJVfQ5lQPCKVnLPsaLtQGFpR/xEGVOiAzni/WwFQ67CnvL5bIuJD4ejzpGM8U90hYTfT0KkihM2saCKEhSn2NTOPQuPXPrAJbzX+mZffOCC4RPmxciw7HavMCy/YVqIe3tL1B8plRTmeCQTwrlkoZPYDiF64SV/wA43ps58xlOJEhThcMGacpwWCAhHzPVowhskFxjt/dqquQTPyzDDdZkk3gb+jjUwhNSykEbsRtiLbMBFPEUYqmxHqhjO6oQSedzq1LhSIc0n50fC5w2pPnVFFJSJVwpi6EkVfPrcfrT02p+wZKdH6jmV3RZgxrdS94WA8KCUl4TeG40qvwTYABmJO9yoz4fVwAAAABJRU5ErkJggg==" width="30" height="30" alt="">
           </button>
-          <span class="rustore-badge">
+          <a class="rustore-badge" href="https://www.rustore.ru/catalog/app/ru.radiobook.hamexam" aria-label="Скачать «Радиоэкзамен» из RuStore">
             <svg class="rustore-badge-light" xmlns="http://www.w3.org/2000/svg" width="128" height="46" viewBox="0 0 128 46" role="img" aria-label="Скачайте из RuStore" shape-rendering="geometricPrecision">
               <rect x=".5" y=".5" width="127" height="45" rx="4" fill="white" stroke="#EBEDF0"/>
               <g transform="translate(0.175 0) scale(1.15)">
@@ -3916,8 +3903,7 @@
                 <path d="M87.25 11.7268C87.4853 11.7957 87.6805 11.922 87.8355 12.1057C87.9905 12.2837 88.068 12.5047 88.068 12.7687C88.068 13.0155 87.9962 13.2394 87.8527 13.4403C87.7092 13.6355 87.5026 13.7934 87.2328 13.9139C86.9687 14.0287 86.6616 14.0861 86.3114 14.0861C85.8407 14.0861 85.436 13.9771 85.0973 13.7589C84.7587 13.5351 84.5348 13.2366 84.4257 12.8634L85.2093 12.7343C85.3987 13.1476 85.7632 13.3542 86.3028 13.3542C86.6013 13.3542 86.8281 13.2997 86.9831 13.1906C87.1438 13.0758 87.2241 12.918 87.2241 12.717C87.2241 12.5391 87.1495 12.3956 87.0003 12.2865C86.8568 12.1775 86.6243 12.1229 86.3028 12.1229H85.7173V11.3824H86.3028C86.5784 11.3824 86.7879 11.3308 86.9314 11.2274C87.0806 11.1241 87.1553 10.9863 87.1553 10.8141C87.1553 10.6304 87.0749 10.4812 86.9142 10.3664C86.7592 10.2516 86.5669 10.1942 86.3373 10.1942C86.1134 10.1942 85.9125 10.2487 85.7345 10.3578C85.5566 10.4668 85.4217 10.6161 85.3298 10.8055L84.5463 10.6677C84.6783 10.2831 84.905 9.9875 85.2265 9.78085C85.5537 9.56846 85.9326 9.46226 86.3631 9.46226C86.6731 9.46226 86.9515 9.51679 87.1983 9.62586C87.4509 9.73493 87.6461 9.88705 87.7838 10.0822C87.9273 10.2774 87.9991 10.4955 87.9991 10.7366C87.9991 10.9835 87.9302 11.193 87.7924 11.3652C87.6547 11.5374 87.4739 11.658 87.25 11.7268Z" fill="white"/>
               </g>
             </svg>
-            <span class="rustore-soon">скоро</span>
-          </span>
+          </a>
         </div>
       </div>
     <nav class="stepik-courses" id="stepik-courses" aria-labelledby="stepik-courses-title" hidden>
