@@ -1,0 +1,66 @@
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.transform.TransformerFactory
+import javax.xml.transform.dom.DOMSource
+import javax.xml.transform.stream.StreamResult
+
+plugins {
+    id 'com.android.application' version '9.5.0'
+}
+
+def manifestInput = file('AndroidManifest.xml')
+def androidNs = 'http://schemas.android.com/apk/res/android'
+def xml = DocumentBuilderFactory.newInstance()
+xml.setNamespaceAware(true)
+xml.setFeature('http://apache.org/xml/features/disallow-doctype-decl', true)
+def releaseManifest = xml.newDocumentBuilder().parse(manifestInput).documentElement
+def releaseName = releaseManifest.getAttributeNS(androidNs, 'versionName')
+def releaseCode = releaseManifest.getAttributeNS(androidNs, 'versionCode')
+assert releaseName ==~ /\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?/
+assert releaseCode ==~ /[1-9]\d*/
+def applicationPackage = releaseManifest.getAttribute('package')
+def sdk = releaseManifest.getElementsByTagName('uses-sdk').item(0)
+def storeManifest = layout.buildDirectory.file('generated/rustore/AndroidManifest.xml').get().asFile
+def prepareStoreManifest = tasks.register('prepareStoreManifest') {
+    inputs.file(manifestInput)
+    outputs.file(storeManifest)
+    doLast {
+        storeManifest.parentFile.mkdirs()
+        def document = xml.newDocumentBuilder().parse(manifestInput)
+        document.documentElement.removeAttribute('package')
+        document.documentElement.removeAttributeNS(androidNs, 'versionName')
+        document.documentElement.removeAttributeNS(androidNs, 'versionCode')
+        document.documentElement.removeChild(document.getElementsByTagName('uses-sdk').item(0))
+        document.getElementsByTagName('application').item(0)
+            .setAttributeNS(androidNs, 'android:name', '.RuStoreApplication')
+        TransformerFactory.newInstance().newTransformer()
+            .transform(new DOMSource(document), new StreamResult(storeManifest))
+    }
+}
+
+android {
+    namespace = applicationPackage
+    compileSdk = providers.gradleProperty('handbookCompileSdk').orElse('36').get().toInteger()
+
+    defaultConfig {
+        applicationId = applicationPackage
+        minSdk = sdk.getAttributeNS(androidNs, 'minSdkVersion').toInteger()
+        targetSdk = sdk.getAttributeNS(androidNs, 'targetSdkVersion').toInteger()
+        versionName = releaseName
+        versionCode = releaseCode.toInteger()
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile(storeManifest)
+            java.srcDirs = ['src', 'rustore/src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets', 'rustore/assets']
+        }
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn(prepareStoreManifest) }
+
+dependencies {
+    implementation 'ru.rustore.sdk:appupdate:10.5.2'
+}

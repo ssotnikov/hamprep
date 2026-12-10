@@ -4,6 +4,8 @@ param(
     [string] $SdkRoot = $env:ANDROID_HOME,
     [string] $JdkRoot = $env:JAVA_HOME,
     [string] $Output,
+    [string] $PairDirectory,
+    [string] $Gradle = 'gradle.bat',
     [switch] $DebugWebView,
     [switch] $SkipTelegram
 )
@@ -14,7 +16,20 @@ $manifestText = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'AndroidManifest
 $manifestXml = [xml] $manifestText
 $version = $manifestXml.DocumentElement.GetAttribute('versionName', 'http://schemas.android.com/apk/res/android')
 $versionCode = $manifestXml.DocumentElement.GetAttribute('versionCode', 'http://schemas.android.com/apk/res/android')
-$standardRelease = -not $Output -and -not $DebugWebView
+$pair = $PSBoundParameters.ContainsKey('PairDirectory')
+if ($pair -and ($Output -or $DebugWebView -or -not $PairDirectory)) {
+    throw 'PairDirectory requires a new output directory and cannot be combined with Output or DebugWebView'
+}
+if ($version -cnotmatch '^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$' -or
+    $version.EndsWith('.') -or $versionCode -notmatch '^[1-9]\d*$') {
+    throw 'Invalid Android version in AndroidManifest.xml'
+}
+$standardRelease = -not $Output -and -not $DebugWebView -and -not $pair
+if ($pair) {
+    $PairDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PairDirectory)
+    if (Test-Path -LiteralPath $PairDirectory) { throw 'PairDirectory already exists' }
+    $Output = Join-Path $PairDirectory 'hamprepru.apk'
+}
 if (-not $Output) {
     if (-not $version -or $version.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0 -or
         $version.TrimEnd(' ', '.') -ne $version) {
@@ -50,9 +65,11 @@ if (-not $JdkRoot) {
     $JdkRoot = Split-Path -Parent (Split-Path -Parent (Get-Command javac.exe).Source)
 }
 $tools = Join-Path $SdkRoot 'build-tools\36.0.0'
+$compileSdk = 36
 $platform = Join-Path $SdkRoot 'platforms\android-36\android.jar'
 if (-not (Test-Path -LiteralPath $platform)) {
     $platform = Join-Path $SdkRoot 'platforms\android-37.0\android.jar'
+    $compileSdk = 37
 }
 foreach ($required in @($platform, "$tools\aapt2.exe", "$JdkRoot\bin\javac.exe")) {
     if (-not (Test-Path -LiteralPath $required)) { throw "Missing build dependency: $required" }
@@ -60,9 +77,12 @@ foreach ($required in @($platform, "$tools\aapt2.exe", "$JdkRoot\bin\javac.exe")
 
 $work = [IO.Directory]::CreateTempSubdirectory('hamprepru-').FullName
 $previousJavaHome = $env:JAVA_HOME
+$previousAndroidHome = $env:ANDROID_HOME
 $previousSigningPassword = $env:HAM_EXAM_SIGNING_PASSWORD
+$pairStaging = $null
 try {
     $env:JAVA_HOME = $JdkRoot
+    $env:ANDROID_HOME = $SdkRoot
     $generated = [IO.Directory]::CreateDirectory((Join-Path $work 'generated')).FullName
     $assets = [IO.Directory]::CreateDirectory((Join-Path $work 'assets')).FullName
     $classes = [IO.Directory]::CreateDirectory((Join-Path $work 'classes')).FullName
@@ -105,6 +125,9 @@ try {
     $keyDirectory = [IO.Directory]::CreateDirectory((Join-Path $env:USERPROFILE '.android\hamprepru')).FullName
     $keyStore = Join-Path $keyDirectory 'signing.p12'
     $passwordFile = Join-Path $keyDirectory 'signing-password.dpapi'
+    if ($pair -and (-not (Test-Path -LiteralPath $keyStore) -or -not (Test-Path -LiteralPath $passwordFile))) {
+        throw 'A release pair requires the existing Android release signing key and password'
+    }
     if (-not (Test-Path -LiteralPath $passwordFile)) {
         if (Test-Path -LiteralPath $keyStore) { throw "Missing password for $keyStore" }
         $secret = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(24))
@@ -122,6 +145,34 @@ try {
         '--ks-pass', 'env:HAM_EXAM_SIGNING_PASSWORD', '--ks-key-alias', 'hamprepru',
         '--v4-signing-enabled', 'false', '--out', $signed, $aligned)
     Invoke-BuildTool "$tools\apksigner.bat" @('verify', $signed)
+    if ($pair) {
+        $storeProject = Join-Path $work 'rustore'
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'store-build') -Destination $storeProject -Recurse
+        $gradleFiles = 'build.gradle', 'settings.gradle' | ForEach-Object { Join-Path $storeProject $_ }
+        Move-Item -LiteralPath $gradleFiles -Destination $work
+        $env:HAM_EXAM_SIGNING_PASSWORD = $null
+        try {
+            Invoke-BuildTool $Gradle @('--no-daemon', '-p', $work, ":assembleRelease", "-PhandbookCompileSdk=$compileSdk")
+        } finally {
+            $env:HAM_EXAM_SIGNING_PASSWORD = [Net.NetworkCredential]::new('', $securePassword).Password
+        }
+        $storeUnsigned = Join-Path $work 'build\outputs\apk\release\hamprepru-rustore-release-unsigned.apk'
+        $storeSigned = Join-Path $work 'rustore-signed.apk'
+        Invoke-BuildTool "$tools\apksigner.bat" @('sign', '--ks', $keyStore,
+            '--ks-pass', 'env:HAM_EXAM_SIGNING_PASSWORD', '--ks-key-alias', 'hamprepru',
+            '--v4-signing-enabled', 'false', '--out', $storeSigned, $storeUnsigned)
+        $hashes = & (Join-Path $PSScriptRoot 'verify-apk-pair.ps1') -SdkRoot $SdkRoot -Direct $signed -RuStore $storeSigned
+        $pairParent = [IO.Path]::GetDirectoryName($PairDirectory)
+        [IO.Directory]::CreateDirectory($pairParent) | Out-Null
+        $pairStaging = Join-Path $pairParent ('.hamprepru-pair-' + [Guid]::NewGuid().ToString('N'))
+        [IO.Directory]::CreateDirectory($pairStaging) | Out-Null
+        [IO.File]::Copy($signed, (Join-Path $pairStaging 'hamprepru.apk'))
+        [IO.File]::Copy($storeSigned, (Join-Path $pairStaging 'hamprepru-rustore.apk'))
+        [IO.File]::WriteAllLines((Join-Path $pairStaging 'SHA256SUMS'), [string[]] $hashes)
+        [IO.Directory]::Move($pairStaging, $PairDirectory)
+        Get-Item -LiteralPath $destination, (Join-Path $PairDirectory 'hamprepru-rustore.apk')
+        return
+    }
     if ($sendToTelegram) {
         $telegramHash = (Get-FileHash -LiteralPath $signed -Algorithm SHA256).Hash
     }
@@ -152,7 +203,14 @@ try {
     Get-Item -LiteralPath $destination
 } finally {
     $env:JAVA_HOME = $previousJavaHome
+    $env:ANDROID_HOME = $previousAndroidHome
     $env:HAM_EXAM_SIGNING_PASSWORD = $previousSigningPassword
+    if ($pairStaging -and [IO.Directory]::Exists($pairStaging)) {
+        foreach ($file in 'hamprepru.apk', 'hamprepru-rustore.apk', 'SHA256SUMS') {
+            [IO.File]::Delete((Join-Path $pairStaging $file))
+        }
+        [IO.Directory]::Delete($pairStaging)
+    }
     $tempRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path
     $resolvedWork = (Resolve-Path -LiteralPath $work).Path
     if ([IO.Path]::GetDirectoryName($resolvedWork) -eq $tempRoot.TrimEnd('\') -and

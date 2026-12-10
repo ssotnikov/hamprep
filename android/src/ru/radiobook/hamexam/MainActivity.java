@@ -16,6 +16,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -32,6 +33,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends AppActivity {
+    interface HandbookExtension {
+        interface Factory {
+            HandbookExtension create(MainActivity activity);
+        }
+
+        void pageReady();
+        void resume();
+        void pause();
+        void destroy();
+        boolean handleCommand(String path);
+    }
+
     private static final String HOST = "appassets.androidplatform.net";
     private static final String PAGE_ASSET = "hamprep.html";
     private static final String PAGE_PATH = "/" + PAGE_ASSET;
@@ -55,6 +68,7 @@ public final class MainActivity extends AppActivity {
     private WebView webView;
     private FrameLayout contentRoot;
     private StartupCover startupCover;
+    private HandbookExtension extension;
     private StudyReminders reminders;
     private ExamHtmlExport examExport;
     private ProgressBackup progressBackup;
@@ -100,6 +114,9 @@ public final class MainActivity extends AppActivity {
         settings.setUseWideViewPort(true);
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new HandbookClient());
+        if (getApplication() instanceof HandbookExtension.Factory) {
+            extension = ((HandbookExtension.Factory) getApplication()).create(this);
+        }
         examExport = new ExamHtmlExport(this, webView, () -> isHandbook(webView.getUrl()), state);
         progressBackup = new ProgressBackup(this, webView, () -> isHandbook(webView.getUrl()));
         appearanceMode = getSharedPreferences(STARTUP_PREFERENCES, MODE_PRIVATE)
@@ -142,6 +159,13 @@ public final class MainActivity extends AppActivity {
         super.onResume();
         reminders.refresh();
         publishReminderState();
+        if (extension != null) extension.resume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (extension != null) extension.pause();
+        super.onPause();
     }
 
     @Override
@@ -322,6 +346,15 @@ public final class MainActivity extends AppActivity {
         startupCover = null;
         webView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         openStudySection();
+        if (extension != null) extension.pageReady();
+    }
+
+    void evaluateHandbook(String script, ValueCallback<String> callback) {
+        if (!isDestroyed() && !isFinishing() && isHandbook(webView.getUrl())) {
+            webView.evaluateJavascript(script, callback);
+        } else if (callback != null) {
+            callback.onReceiveValue(null);
+        }
     }
 
     private void updateSystemPalette(String url, Configuration configuration) {
@@ -381,6 +414,7 @@ public final class MainActivity extends AppActivity {
 
     @Override
     protected void onDestroy() {
+        if (extension != null) extension.destroy();
         webView.removeCallbacks(startupTimeout);
         webView.removeCallbacks(checkStartup);
         ((ViewGroup) webView.getParent()).removeView(webView);
@@ -410,6 +444,7 @@ public final class MainActivity extends AppActivity {
                 checkStartupState();
             } else {
                 openStudySection();
+                if (extension != null) extension.pageReady();
             }
         }
 
@@ -445,6 +480,9 @@ public final class MainActivity extends AppActivity {
                 String path = url.getEncodedPath();
                 boolean handbookCommand = isHandbook(view.getUrl()) && "GET".equals(request.getMethod())
                         && url.getEncodedQuery() == null && url.getEncodedFragment() == null && !request.isRedirect();
+                if (extension != null && handbookCommand && request.hasGesture() && extension.handleCommand(path)) {
+                    return true;
+                }
                 if (ProgressBackup.SAVE_PATH.equals(path) || ProgressBackup.OPEN_PATH.equals(path)) {
                     if (handbookCommand && request.hasGesture()) {
                         if (ProgressBackup.SAVE_PATH.equals(path)) progressBackup.requestSave();
