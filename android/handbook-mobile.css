@@ -2,6 +2,32 @@ html {
   scroll-behavior: auto;
 }
 
+.appearance-row[data-compact-header] {
+  display: grid;
+  grid-template-columns: repeat(2, var(--toolbar-button-width)) minmax(0, 1fr) var(--toolbar-button-width);
+  grid-template-areas:
+    "about search themes courses"
+    "version version version version";
+  grid-template-rows: var(--toolbar-button-width) auto;
+  gap: 6px 4px;
+  padding-bottom: 10px;
+}
+
+.appearance-row[data-compact-header] .version-group,
+.appearance-row[data-compact-header] .appearance-actions { display: contents; }
+.appearance-row[data-compact-header] .about-button { grid-area: about; }
+.appearance-row[data-compact-header] .find-toggle { grid-area: search; margin-right: 0; }
+.appearance-row[data-compact-header] #stepik-toggle { grid-area: courses; margin-left: 0; }
+.appearance-row[data-compact-header] .theme-choice {
+  grid-area: themes;
+  grid-auto-columns: minmax(0, 1fr);
+  align-self: stretch;
+}
+.appearance-row[data-compact-header] .theme-choice span { width: 100%; height: 100%; }
+.appearance-row[data-compact-header] .version-copy { grid-area: version; margin: 0; }
+.appearance-row[data-compact-header] .app-version { white-space: normal; }
+.appearance-row[data-compact-header] .app-version #app-version { display: inline; }
+
 a.button:visited {
   color: var(--on-primary);
 }

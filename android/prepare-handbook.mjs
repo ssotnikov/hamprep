@@ -16,6 +16,7 @@ if (scripts.length !== 1) {
 }
 
 const mobileStyle = readFileSync(new URL('./handbook-mobile.css', import.meta.url), 'utf8');
+const mobileHeader = readFileSync(new URL('./handbook-header.js', import.meta.url), 'utf8');
 const versionedHandbook = input.replace(versionLabel, (_label, tagStart, tagEnd) => tagStart + version + tagEnd);
 const handbook = versionedHandbook
   // Keep WebView links in the main frame so HandbookClient can dispatch them externally.
@@ -31,7 +32,7 @@ if (unexpectedLocalFiles.length > 0) {
 }
 writeFileSync(join(assetDirectory, 'hamprep.html'), handbook);
 
-writeFileSync(scriptPath, scripts[0][1]);
+writeFileSync(scriptPath, `${mobileHeader}\n${scripts[0][1]}`);
 
 if (desktopPath) {
   writeFileSync(desktopPath, versionedHandbook, { flag: 'wx' });
