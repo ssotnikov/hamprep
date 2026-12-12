@@ -3305,10 +3305,39 @@
     .voice-practice-fields, .voice-practice-form, .voice-practice-result { display:grid; gap:8px; }
     .voice-practice-choices { display:grid; gap:8px; border:0; margin:0; padding:0; min-width:0; }
     .voice-practice-choices legend { padding:0; margin-bottom:8px; font-weight:600; }
-    .voice-practice-choices label { display:flex; align-items:center; gap:8px; padding:8px 12px; min-height:44px; border-radius:12px; cursor:pointer; }
-    .voice-practice-choices input[type="radio"] { width:auto; min-height:0; flex:none; margin:0; accent-color:var(--primary); }
-    .voice-practice-choices label:has(input:checked) { box-shadow:inset 0 0 0 1px var(--primary); }
-    .voice-practice-form input {
+    .voice-practice-option {
+      display:grid;
+      grid-template-columns:auto minmax(0, 1fr);
+      align-items:start;
+      gap:10px;
+      min-height:44px;
+      padding:10px 12px;
+      border:1px solid var(--outline-variant);
+      border-radius:10px;
+      background:var(--background);
+      color:var(--on-surface);
+      line-height:1.35;
+      overflow-wrap:break-word;
+      cursor:pointer;
+    }
+    .voice-practice-option input {
+      width:1em;
+      height:1em;
+      margin:.175em 0 0;
+      font:inherit;
+      accent-color:var(--primary);
+    }
+    .voice-practice-option.is-selected {
+      border-color:var(--primary);
+      background:var(--primary-container);
+      color:var(--on-primary-container);
+    }
+    .voice-practice-choices:disabled .voice-practice-option { cursor:default; }
+    .voice-player > .voice-play.button--secondary { width:auto; justify-self:start; }
+    #voice-practice-situation { border-bottom:1px solid var(--scheme-border); }
+    #voice-practice-situation > summary { color:var(--tertiary); }
+    #voice-practice-situation > p { padding-bottom:10px; }
+    #voice-practice-answer {
       display:block;
       width:100%;
       min-height:44px;
@@ -3318,13 +3347,24 @@
       text-transform:uppercase;
       font-family:var(--font-mono);
     }
-    .voice-practice-form input[aria-invalid="true"] { border-color:var(--error-text); }
+    #voice-practice-answer[aria-invalid="true"] { border-color:var(--error-text); }
     .voice-practice-error { color:var(--error-text); }
     :root[data-keyboard-navigation] .voice-practice-form input:focus {
       outline:none;
       box-shadow:inset 0 -3px var(--tertiary);
     }
     .voice-practice-result { border-top:1px solid var(--scheme-border); padding-top:10px; }
+    .voice-practice-result[data-choice-correct] .voice-practice-action-feedback {
+      padding:10px 12px;
+      border-radius:10px;
+      color:var(--positive);
+      background:var(--positive-container);
+    }
+    .voice-practice-result[data-choice-correct="false"] .voice-practice-action-feedback {
+      color:var(--warning);
+      background:var(--warning-container);
+    }
+    .voice-practice-action-feedback > p:not([hidden]) { margin-top:4px; }
     .voice-practice-compare { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:6px 8px; align-items:center; }
     .voice-practice-symbols { display:flex; gap:3px; flex-wrap:wrap; }
     .voice-practice-symbol {
@@ -5391,20 +5431,22 @@
                 <p class="caption voice-practice-error" id="voice-practice-input-error" role="status" hidden></p>
                 <fieldset class="voice-practice-choices" id="voice-practice-choices" hidden>
                   <legend>Как вы поступите в этой ситуации?</legend>
-                  <label class="button"><input name="action" type="radio" value="continue">Выдержу паузу и продолжу обмен, если канал свободен</label>
-                  <label class="button"><input name="action" type="radio" value="yield">Оставлю канал для срочного вызова</label>
-                  <label class="button"><input name="action" type="radio" value="immediate">Сразу выйду на передачу после реплики</label>
+                  <label class="voice-practice-option"><input name="action" type="radio" value="continue"><span>Выдержу паузу и продолжу обмен, если канал свободен</span></label>
+                  <label class="voice-practice-option"><input name="action" type="radio" value="yield"><span>Оставлю канал для срочного вызова</span></label>
+                  <label class="voice-practice-option"><input name="action" type="radio" value="immediate"><span>Сразу выйду на передачу после реплики</span></label>
                 </fieldset>
                 <button type="submit" class="button primary" id="voice-practice-check">Проверить</button>
               </form>
               <section class="voice-practice-result" id="voice-practice-result" aria-label="Результат ответа" hidden>
-                <h3 id="voice-practice-result-title" role="status" tabindex="-1"></h3>
+                <div class="voice-practice-action-feedback">
+                  <h3 id="voice-practice-result-title" role="status" tabindex="-1"></h3>
+                  <p id="voice-practice-action-note" hidden></p>
+                </div>
                 <div class="voice-practice-compare">
                   <span class="caption">Ваш ответ</span><div class="voice-practice-symbols" id="voice-practice-typed"></div>
                   <span class="caption">Правильный ответ</span><div class="voice-practice-symbols" id="voice-practice-expected"></div>
                 </div>
                 <p class="caption" id="voice-practice-differences" hidden></p>
-                <p id="voice-practice-action-note" hidden></p>
                 <p class="caption" id="voice-practice-action-excerpt" hidden></p>
                 <div class="voice-practice-result-actions">
                   <button type="button" class="button" id="voice-practice-replay">Переслушать реплику</button>
@@ -14019,6 +14061,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       const answer = get('answer');
       const check = get('check');
       const choices = get('choices');
+      const options = choices.querySelectorAll('input[type="radio"]');
       const situation = get('situation');
       const compare = get('typed').parentElement;
       const actionNote = get('action-note');
@@ -14131,6 +14174,8 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         form.reset();
         get('answer-label').hidden = answer.hidden = answer.disabled = isChoice;
         choices.hidden = choices.disabled = !isChoice;
+        options.forEach(option => option.parentElement.classList.remove('is-selected'));
+        play.classList.toggle('button--secondary', isChoice);
         situation.hidden = !isChoice;
         situation.open = false;
         if (isChoice) situation.querySelector('p').textContent = scenario().situation;
@@ -14143,6 +14188,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         check.disabled = isChoice;
         form.hidden = false;
         result.hidden = true;
+        result.removeAttribute('data-choice-correct');
         get('result-title').textContent = '';
         transcript.open = false;
         notes.open = false;
@@ -14206,7 +14252,10 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         answer.removeAttribute('aria-invalid');
         inputError.hidden = true;
       });
-      choices.addEventListener('change', () => { check.disabled = false; });
+      choices.addEventListener('change', () => {
+        options.forEach(option => option.parentElement.classList.toggle('is-selected', option.checked));
+        check.disabled = false;
+      });
       form.addEventListener('submit', event => {
         event.preventDefault();
         if (check.disabled) return;
@@ -14225,7 +14274,8 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
           get('replay').textContent = 'Повторить запись';
           get('next').textContent = 'Другая запись';
           check.disabled = true;
-          form.hidden = true;
+          choices.disabled = true;
+          result.dataset.choiceCorrect = String(selected === current.action);
           result.hidden = false;
           const title = get('result-title');
           title.textContent = selected === current.action ? 'Верно' : 'Ответ неверный';
