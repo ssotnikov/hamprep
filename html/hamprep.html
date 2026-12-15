@@ -18,6 +18,9 @@
       const androidHost = location.origin === 'https://appassets.androidplatform.net';
       if (!androidHost) {
         document.documentElement.setAttribute('data-browser-handbook', '');
+        if (navigator.standalone === true && /iPhone/.test(navigator.userAgent)) {
+          document.documentElement.setAttribute('data-iphone-standalone', '');
+        }
         document.documentElement.setAttribute('data-desktop-home-pending', '');
         document.documentElement.setAttribute('data-browser-appearance-pending', '');
       }
@@ -3822,6 +3825,10 @@
         --compact-navigation-button: 44px;
         --compact-navigation-end: max(10px, env(safe-area-inset-right));
         --compact-navigation-base: calc(6px + env(safe-area-inset-bottom));
+      }
+      [data-browser-handbook][data-iphone-standalone] {
+        /* Home Screen can report zero even with the gesture bar visible. */
+        --compact-navigation-base: calc(6px + max(34px, env(safe-area-inset-bottom, 0px)));
       }
       [data-browser-handbook] .fixed-web-footer {
         position: static;
