@@ -15,7 +15,7 @@
 
 **Текущий выпуск 1.25.1** · [Скачать подписанный APK или автономный HTML](https://github.com/ssotnikov/hamprep/releases/tag/v1.25.1) · [Открыть справочник в браузере](https://hamprep.ssotnikov.pro/)
 
-![Промо-превью «Радиоэкзамена» — десять карточек с экранами приложения](android/assets/phone-preview.png)
+![Десять экранов «Радиоэкзамена» на телефоне в светлой теме](android/assets/phone-preview.png)
 
 
 ## Теория и практика
