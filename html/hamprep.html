@@ -2461,14 +2461,16 @@
     }
     .about-name { display: block; font-size: 1.08rem; }
     .about-meta { color: var(--on-surface-variant); font-size: .85rem; }
-    .about-release-notes { display: none; }
+    #release-open { width: auto; font-size: .9rem; padding: 6px 12px; min-height: 44px; }
+    #release-dialog .about-dialog-head { flex-wrap: wrap; }
+    #release-dialog form .button { width: auto; white-space: nowrap; padding-inline: 14px; }
     [data-browser-handbook] .about-version-row {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       column-gap: .65em;
     }
-    [data-browser-handbook] .about-release-notes { display: inline-block; }
+
     .about-dialog-content p { margin: 0 0 10px; font-size: .875rem; line-height: 1.48; }
     .about-dialog-content p:last-child { margin-bottom: 0; }
     .about-privacy { display: none; }
@@ -2950,6 +2952,13 @@
       text-underline-offset: 3px;
     }
     a.button:focus-visible { text-decoration-thickness: 1px; }
+    [data-browser-handbook] :is(.history-close, .dialog-head-close, #find-close):focus {
+      text-decoration: none;
+    }
+    [data-browser-handbook] #find-panel #find-close:focus-visible,
+    [data-browser-handbook] :is(.history-close, .dialog-head-close):focus-visible {
+      background: var(--scheme-selected);
+    }
     .button:active { transform: none; filter: brightness(.91); }
     .button:disabled { opacity: .68; }
     .exam-num-btn {
@@ -3448,7 +3457,7 @@
     [data-browser-handbook] .appearance-actions { gap: 7px; }
     [data-browser-handbook] .appearance-actions .toolbar-icon,
     [data-browser-handbook] #find-toggle { margin: 0; }
-    [data-browser-handbook] .rustore-badge {
+    [data-browser-handbook] .rustore-badge:not([hidden]) {
       display: flex;
       flex: none;
       overflow: hidden;
@@ -3458,6 +3467,71 @@
     .rustore-badge .rustore-badge-dark,
     [data-palette="dark"] .rustore-badge .rustore-badge-light { display: none; }
     [data-palette="dark"] .rustore-badge .rustore-badge-dark { display: block; }
+    #apple-install:not([hidden]) {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 23px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--tertiary);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.15;
+      cursor: pointer;
+    }
+    #apple-install svg { flex: none; width: 16px; height: 16px; }
+    #apple-install:is(:hover, :focus-visible) span { text-decoration: underline; text-underline-offset: 3px; }
+    #apple-install:focus-visible { outline: none; }
+    .appearance-actions #apple-install:not([hidden]) {
+      grid-area: 2 / 3;
+      justify-self: end;
+      flex: none;
+      justify-content: center;
+      width: 128px;
+      min-height: 46px;
+      gap: 7px;
+      border-radius: 10px;
+      background: #1a569e;
+      color: white;
+      text-align: left;
+      font-size: 13px;
+    }
+    .appearance-actions #apple-install svg { width: 21px; height: 21px; }
+    .appearance-actions #apple-install span { max-width: 83px; }
+    [data-palette="dark"] .appearance-actions #apple-install:not([hidden]) { background: #a9cafa; color: #0c2849; }
+    .appearance-actions #apple-install:hover { filter: brightness(.93); }
+    .appearance-actions #apple-install:active { transform: scale(.97); }
+    #install-guide { max-width: 440px; font-size: 16px; line-height: 1.45; overscroll-behavior: contain; }
+    #install-guide ol { margin: 0; padding: 4px 18px; list-style: none; counter-reset: step; }
+    #install-guide li { display: flex; gap: 12px; align-items: center; padding: 15px 0; margin: 0; }
+    #install-guide li + li { border-top: 1px solid var(--scheme-border); }
+    #install-guide li::before {
+      counter-increment: step;
+      content: counter(step);
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 28px;
+      font-weight: 600;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    #install-guide svg { vertical-align: -4px; color: var(--tertiary); }
+    #install-guide .install-note {
+      margin: 0;
+      padding: 14px 18px;
+      font-size: 14px;
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+    @media (max-width: 545px) {
+      #install-guide { margin: auto auto 12px; }
+      .version-copy #apple-install:not([hidden]) { font-size: 12px; text-align: left; }
+    }
     .desktop-exam-map, .desktop-exam-return, .desktop-exam-clock-label { display: none; }
     [data-browser-handbook] .exam-active-legend {
       display: flex;
@@ -3817,6 +3891,17 @@
       [data-browser-handbook] .theme-choice { grid-area: 1 / 3; justify-self: end; }
       [data-browser-handbook] #stepik-toggle { grid-area: 2 / 2; }
       [data-browser-handbook] .rustore-badge { grid-area: 2 / 3; justify-self: end; }
+      [data-apple-standalone] .pinned-topbar .appearance-row {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+      }
+      [data-apple-standalone] #stepik-toggle { grid-area: 1 / 4; aspect-ratio: 1; align-self: center; }
+      [data-apple-standalone] .version-copy { margin-right: 0; }
+    }
+
+    @media (max-width: 360px) {
+      [data-apple-standalone] .pinned-topbar .appearance-row { gap: 4px; }
+      [data-apple-standalone] .version-copy { margin-left: 4px; }
+      [data-apple-standalone] .app-version { font-size: 11px; }
     }
 
     @media not all and (min-width: 901px) {
@@ -3947,7 +4032,7 @@
           <button class="toolbar-icon" id="stepik-toggle" type="button" aria-label="Курсы Stepik" aria-expanded="false" aria-controls="stepik-courses" title="Курсы Stepik">
             <img class="stepik-icon" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA7FJREFUeNrsnI2xojAQx+M1oCVQgh2cdmAJ2IEl0IElYAdcB3gVaAdqBdiBlz9DZngePrLJJiw8dmZnnPcEkp+bZD8SFmoY2TT6W2vSaJfcG/2r9ar1j5qwAEiutdL6ctSqucdmamBKDyiftBw7qCQQmC5QydjgpJ5DyWXopWOBk0cE8665ZDArrcWAcIwWTVvEwbkIgGP0IgmSNDiiIEmFIwKSdDgskBYecOB/rFk8yc1GJUlSax1f3O+1ns9nrh8TYcpW63M0lrNer195nr+qqnp9EvwP39EARzPcvOGsVqu601QpiqK+VjIkbziwmu8spk9wLe4hEdLgcIyUZSluuImBc7lcOIYZK6SpwmGBNHU43pCKHwCnHeDGS1lQ4dxut1eapjUI7SzWn3F9JDjkVEkaE84nCPhbRDhGe5NuiU8mkAvOgFq9p2/fYzHnRLiGo7SPonSH7YKj61Vtt1v1fNLCI8RrJnZrC+I23JN6vw45N3FbZ/VBrOUcDod6rrIJSRhit04jKSXCQWdtwDDHbiWL9YSGk2WZl4vgGbutvZb10HBcIn5mSF+WfdLKhY6OAU7bz3IYbpWBs6PSxfgeCxwjuK/rZJ1RLsKkOTY4RuClEwFl5NXLthMx4FBjPQcrqlezG+Uim0aFhoMh3rYGW1cAbScCAhve4YVGhITzyQrwTBtIDiua/ZcRZfcJvhMbDqV9Dl62YnXcbK2HG46xoj5BHyh9/sWd3bcJFnVnlf61re95Op3Ufr8frL7OOsR2u110yxEzxGwm6e+81pBwQk7SQZb59i/lUk2lwsEzQy3zQRxFY002DY8Bx8dRDBZqhI6ZKHAc55/MKRdECValwEGbfTKLpHQH3HyOmlcsOFTv/j3dESVhNiQcjoRZlJRrlxyPR4lwOhP3Tkl7DDdsSXFJVfQ5lQPCKVnLPsaLtQGFpR/xEGVOiAzni/WwFQ67CnvL5bIuJD4ejzpGM8U90hYTfT0KkihM2saCKEhSn2NTOPQuPXPrAJbzX+mZffOCC4RPmxciw7HavMCy/YVqIe3tL1B8plRTmeCQTwrlkoZPYDiF64SV/wA43ps58xlOJEhThcMGacpwWCAhHzPVowhskFxjt/dqquQTPyzDDdZkk3gb+jjUwhNSykEbsRtiLbMBFPEUYqmxHqhjO6oQSedzq1LhSIc0n50fC5w2pPnVFFJSJVwpi6EkVfPrcfrT02p+wZKdH6jmV3RZgxrdS94WA8KCUl4TeG40qvwTYABmJO9yoz4fVwAAAABJRU5ErkJggg==" width="30" height="30" alt="">
           </button>
-          <a class="rustore-badge" href="https://www.rustore.ru/catalog/app/ru.radiobook.hamexam" aria-label="Скачать «Радиоэкзамен» из RuStore">
+          <a class="rustore-badge" hidden href="https://www.rustore.ru/catalog/app/ru.radiobook.hamexam" aria-label="Скачать «Радиоэкзамен» из RuStore">
             <svg class="rustore-badge-light" xmlns="http://www.w3.org/2000/svg" width="128" height="46" viewBox="0 0 128 46" role="img" aria-label="Скачайте из RuStore" shape-rendering="geometricPrecision">
               <rect x=".5" y=".5" width="127" height="45" rx="4" fill="white" stroke="#EBEDF0"/>
               <g transform="translate(0.175 0) scale(1.15)">
@@ -3997,6 +4082,34 @@
               </g>
             </svg>
           </a>
+          <button type="button" id="apple-install" aria-haspopup="dialog" aria-controls="install-guide" hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+            <span>Установить приложение</span>
+          </button>
+          <script id="browser-install-controls">
+            (() => {
+              if (!document.documentElement.hasAttribute('data-browser-handbook')) return;
+              const ua = navigator.userAgent;
+              if (/Android/i.test(ua) || navigator.userAgentData?.platform === 'Android') {
+                document.querySelector('.rustore-badge').hidden = false;
+                return;
+              }
+              // Safari on iPad can request the desktop site with a Macintosh user agent.
+              const mac = /Macintosh/.test(ua);
+              const ipad = /iPad/.test(ua) || (mac && navigator.maxTouchPoints > 1);
+              const device = ipad ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : mac ? 'Mac' : '';
+              if (!device) return;
+              if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
+                if (device !== 'Mac') document.documentElement.setAttribute('data-apple-standalone', '');
+                return;
+              }
+              if (!/Version\/.*Safari\//.test(ua) || /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) return;
+              const button = document.getElementById('apple-install');
+              if (device === 'Mac') document.querySelector('.version-copy').append(button);
+              button.dataset.device = device;
+              button.hidden = false;
+            })();
+          </script>
         </div>
       </div>
     <nav class="stepik-courses" id="stepik-courses" aria-labelledby="stepik-courses-title" hidden>
@@ -4282,11 +4395,11 @@
                 </tr>
                 <tr>
                   <td><strong>Ст. 25 РР МСЭ</strong></td>
-                  <td>Международная радиосвязь разрешена, если администрация одной из стран не возражает. Передачи должны быть <strong>открытыми</strong> (кодирование для утаивания смысла запрещено, кроме команд управления ИСЗ). Сообщения от имени <strong>третьих лиц</strong> допускаются только при чрезвычайных обстоятельствах и оказании помощи при бедствиях.</td>
+                  <td>Радиосвязь между любительскими станциями разных стран разрешена, если <strong>ни одна из соответствующих администраций не заявила о возражении</strong>. Скрывать смысл сообщений кодированием запрещено. Исключение составляют команды управления космическими станциями любительской спутниковой службы. Передавать сообщения от имени третьих лиц между странами можно только в чрезвычайных ситуациях и при оказании помощи в случае бедствия с учетом правил своей страны.</td>
                 </tr>
                 <tr>
-                  <td><strong>CEPT T/R 61-01</strong></td>
-                  <td>Лицензия CEPT: разрешает временную (до 3 месяцев) работу с территории стран, присоединившихся к рекомендации, без получения отдельной национальной лицензии. В РФ иностранцы добавляют перед позывным <span class="mono">RA/</span> (базовая/высшая) или <span class="mono">RC/</span> (новичок).</td>
+                  <td><strong>CEPT T/R 61-01 и ECC/REC/(05)06</strong></td>
+                  <td>При поездке за рубеж проверьте, признает ли страна вашу лицензию и какие условия установила. В России при временном пребывании до <strong>90 дней</strong> владелец полной лицензии CEPT работает по условиям 2-й категории и ставит перед своим позывным <span class="mono">RA/</span>. Для лицензии CEPT Novice действуют условия 3-й категории и префикс <span class="mono">RC/</span>. Лицензия начального уровня такого права в России не дает.</td>
                 </tr>
                 <tr>
                   <td><strong>CEPT T/R 61-02 (HAREC)</strong></td>
@@ -4350,9 +4463,8 @@
           </nav>
 
           <p>
-            В Российской Федерации деятельность любительской службы регулируется федеральным законом, постановлениями Правительства,
-            приказами Минкомсвязи (Минцифры) и решениями ГКРЧ. Квалификационный экзамен можно сдать в филиалах <strong>ФГУП «ГРЧЦ»</strong> (платно)
-            или в квалификационных комиссиях региональных/местных отделений <strong>Союза радиолюбителей России (СРР)</strong> (бесплатно).
+            В Российской Федерации деятельность любительской службы регулируется федеральным законом, постановлениями Правительства, приказами Минкомсвязи (Минцифры) и решениями ГКРЧ. В филиалах <strong>ГРЧЦ</strong> экзамен платный.
+            По информации <strong>Союза радиолюбителей России (СРР)</strong>, в его комиссиях члены Союза и несовершеннолетние сдают экзамен бесплатно. Остальным кандидатам стоит уточнить условия в выбранной комиссии.
             Возрастного ценза нет (за лиц младше 14 лет заявление подают законные представители).
           </p>
 
@@ -4516,7 +4628,7 @@
             <li id="calling-frequencies" tabindex="-1"><strong>Вызывные частоты:</strong> предназначены только для установления радиосвязи с обязательным последующим переходом (<span class="mono">QSY</span>) на другую свободную частоту. Преимущество на частоте имеет оператор, приглашавший корреспондентов.</li>
             <li><strong>Работа через ретрансляторы:</strong> перед переходом на передачу выдерживают <strong>паузу не менее 1 секунды</strong>. По п. 3.10 запрещено настраивать аппаратуру через любительский ретранслятор. Междиапазонные любительские ретрансляторы разрешены только на борту космических аппаратов.</li>
             <li><strong>Сигналы бедствия (п. 4.14–4.15):</strong> вызов бедствия имеет абсолютный приоритет. Все услышавшие его немедленно прекращают передачу и ведут наблюдение. При непосредственной угрозе жизни и здоровью граждан разрешена передача сигнала бедствия на частотах других служб, но о каждой такой передаче оператор <strong>обязан проинформировать Роскомнадзор</strong>.</li>
-            <li id="station-log" tabindex="-1"><strong>Аппаратный журнал (п. 4.17–4.21):</strong> ведётся в бумажном или электронном виде; заносятся дата (григорианский календарь), время (UTC), диапазон и вид работы, позывной корреспондента, а при допуске обучаемого/гостя — его имя и используемый позывной. На УКВ (выше 30 МГц) при работе с мобильных РЭС ведение журнала не обязательно. Хранится журнал <strong>не менее 1 года</strong> после внесения последних сведений.</li>
+            <li id="station-log" tabindex="-1"><strong>Аппаратный журнал (пп. 4.17–4.21).</strong> Журнал ведут на бумаге или в электронном виде. Записывают дату по григорианскому календарю, время UTC, диапазон, вид работы и позывной корреспондента. Если к работе допустили другого человека, указывают его имя и использованный позывной. При работе с мобильных РЭС на частотах <strong>выше 30 МГц</strong> записи об этих связях можно не вносить. Управляющий радиооператор хранит журнал не менее года после последней записи.</li>
             <li><strong>Прямые запреты (п. 4.13):</strong> работа без позывного или в состоянии алкогольного/наркотического опьянения; изменение частоты в режиме излучения (кроме компенсации эффекта Доплера при связи через ИСЗ); трансляция музыки и вещательных программ; государственная тайна, шифры (контрольные номера тестов и телеметрия ИСЗ шифрами не считаются); политика, религия, коммерческая реклама, ненормативная лексика, экстремизм.</li>
           </ul>
 
@@ -4646,10 +4758,8 @@
           </div>
 
           <p>
-            По Приложению 1 Регламента радиосвязи МСЭ и «Нормам 19-02» класс излучения обозначается комбинацией необходимой ширины полосы
-            (4 символа с множителем: <span class="mono">H</span> — Гц, <span class="mono">K</span> — кГц, <span class="mono">M</span> — МГц)
-            и трёх обязательных знаков основных характеристик: <strong>1)</strong> тип модуляции основной несущей,
-            <strong>2)</strong> характер модулирующего сигнала, <strong>3)</strong> тип передаваемой информации.
+            По приложению 1 к Регламенту радиосвязи МСЭ полное обозначение излучения начинается с необходимой ширины полосы. Ее записывают тремя цифрами и буквой вместо десятичного разделителя. <span class="mono">H</span> означает Гц, <span class="mono">K</span> — кГц, <span class="mono">M</span> — МГц, <span class="mono">G</span> — ГГц. Например, <span class="mono">2K70</span> означает 2,70 кГц.
+            Далее идут три обязательных знака класса излучения. Они показывают <strong>1)</strong> тип модуляции основной несущей, <strong>2)</strong> характер модулирующего сигнала, <strong>3)</strong> тип передаваемой информации. В России обозначение полосы описано в <a href="https://base.garant.ru/403146443/3e22e51c74db8e0b182fad67b502e640/" target="_blank" rel="noopener noreferrer">Нормах 19-21</a>.
           </p>
 
           <div class="table-wrap">
@@ -5219,6 +5329,12 @@
                 <option value="study">Учебные вопросы</option>
               </select>
             </div>
+            <details class="ref-details" id="exam-key-info">
+              <summary>Источник вопросов и ключей</summary>
+              <p>Экзаменационный перечень по приказу № 224 от 01.10.2015. Текст и ключи сверены 19.12.2026 по <a href="https://r9c.srr.ru/wp-content/uploads/2026/02/exam-voprosy2023.pdf" target="_blank" rel="noopener noreferrer">копии СРР</a>.</p>
+              <p>Учебные вопросы и пояснения составлены авторами приложения.</p>
+              <p>В новом билете порядок вариантов может меняться. В перечне сохранен исходный порядок.</p>
+            </details>
             <div class="exam-controls" id="exam-start-controls">
               <button type="button" class="button" id="start-exam-btn" onclick="startMockExam()">Начать экзамен</button>
             </div>
@@ -5857,7 +5973,8 @@
       </form>
     </div>
     <div class="about-dialog-content">
-      <p class="caption">Учебное упражнение · 10 знаков · 60 знаков/мин</p>
+      <p class="caption">Короткая тренировка · 10 знаков · 60 знаков/мин</p>
+      <p class="caption">На экзамене нужно принять 250 знаков с той же скоростью и допустить не более трех ошибок. На подготовку и прием вместе дается 15 минут.</p>
       <button type="button" class="button primary" id="morse-practice-play">▶ Слушать передачу</button>
       <progress class="voice-practice-meter" id="morse-practice-meter" max="1" value="0" aria-label="Позиция воспроизведения"></progress>
       <p class="caption" id="morse-practice-audio-status" role="status" hidden>Не удалось воспроизвести запись. Попробуйте еще раз.</p>
@@ -5992,6 +6109,58 @@
     </form>
   </dialog>
 
+  <dialog class="about-dialog" id="install-guide" aria-labelledby="install-title">
+    <div class="about-dialog-head">
+      <h2 id="install-title"></h2>
+      <form method="dialog">
+        <button class="button button--secondary dialog-head-close" type="submit" aria-label="Закрыть" autofocus>×</button>
+      </form>
+    </div>
+    <div id="install-ios" hidden>
+      <ol>
+        <li><span>В Safari нажмите <svg aria-hidden="true" width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H4v13h16V9h-4M12 15V2M7.5 6.5 12 2l4.5 4.5"/></svg> <b>«Поделиться»</b>. Если кнопка скрыта, откройте меню страницы.</span></li>
+        <li><span>Выберите <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><rect x="2" y="2" width="20" height="20" rx="4"/><path d="M12 6v12M6 12h12"/></svg> <b>«На экран „Домой“»</b>.</span></li>
+        <li><span>Включите <b>«Открыть как веб-приложение»</b>, если есть такой переключатель.</span></li>
+        <li><span>Нажмите <b>«Добавить»</b>.</span></li>
+      </ol>
+      <p class="install-note">Значок «Радиоэкзамена» появится на экране «Домой».</p>
+    </div>
+    <div id="install-mac" hidden>
+      <ol>
+        <li><span>В строке меню Safari откройте <b>«Файл»</b>.</span></li>
+        <li><span>Выберите <b>«Добавить в Dock»</b>.</span></li>
+        <li><span>Проверьте название «Радиоэкзамен» и нажмите <b>«Добавить»</b>.</span></li>
+      </ol>
+      <p class="install-note">В macOS Sonoma 14 и новее приложение можно запускать из Dock.</p>
+    </div>
+  </dialog>
+  <dialog class="about-dialog" id="release-dialog" aria-labelledby="release-title">
+    <div class="about-dialog-head">
+      <h2 id="release-title">Что нового</h2>
+      <form method="dialog"><button class="button button--secondary" type="submit" autofocus>‹ Назад</button></form>
+    </div>
+    <div class="about-dialog-content">
+      <h3>1.27.3 · 19 декабря 2026</h3>
+      <p>В новом пробном билете варианты ответов перемешиваются. При продолжении билета порядок сохраняется. В подробном отчете видны выбранный и правильный ответы.</p>
+      <p>В условиях экзамена можно проверить источник ключей. В тренировке Морзе показано, чем короткое упражнение отличается от экзамена.</p>
+      <p id="release-web" hidden>Веб-версия · 19 декабря 2026. В настройках можно проверить, все ли записи доступны без сети.</p>
+      <details class="ref-details">
+        <summary>1.27.2 · 13 декабря 2026</summary>
+        <p>Полное QSO на 40 м на русском и английском языках. В практике на слух можно принять позывной и рапорт.</p>
+        <p id="release-apple" hidden>Веб-версия · 16 декабря 2026. Добавлены подсказки по установке на устройствах Apple. Исправлены положение Stepik и оформление кнопок закрытия.</p>
+      </details>
+      <details class="ref-details">
+        <summary>1.27.1 · 12 декабря 2026</summary>
+        <p>Опубликованные заметки совпадают с выпуском 1.27.0.</p>
+      </details>
+      <details class="ref-details">
+        <summary>1.27.0 · 12 декабря 2026</summary>
+        <p>Практика через ретранслятор, заполнение журнала на слух, схема пересечения полос и обновленная озвучка пяти диалогов.</p>
+      </details>
+      <p><a href="https://github.com/ssotnikov/hamprep/releases/latest" target="_blank" rel="noopener noreferrer">Последний выпуск на GitHub ↗</a></p>
+    </div>
+  </dialog>
+
   <dialog class="about-dialog" id="about-dialog" aria-labelledby="about-title">
     <div class="about-dialog-head">
       <h2 id="about-title">О приложении</h2>
@@ -6006,7 +6175,7 @@
           <strong class="about-name">Радиоэкзамен</strong>
           <div class="about-meta about-version-row">
             <span>Версия <span id="about-version"></span></span>
-            <a class="about-release-notes" href="https://github.com/ssotnikov/hamprep/releases/latest">Что нового</a>
+            <button type="button" class="button button--secondary" id="release-open" aria-haspopup="dialog">Что нового</button>
           </div>
           <div class="about-meta">(C) 2026 Сергей Сотников, MIT License</div>
         </div>
@@ -7358,7 +7527,7 @@
           `Импульсное излучение`
         ],
         correct: 2,
-        explanation: `В Приложении 1 к Регламенту радиосвязи МСЭ и Нормах 19-02 первый знак «F» обозначает угловую частотную модуляцию основной несущей (фазовая — «G»).`
+        explanation: `По приложению 1 к Регламенту радиосвязи МСЭ в первом знаке класса излучения «F» означает частотную модуляцию, а «G» — фазовую. В обозначении ширины полосы та же буква «G» означает гигагерцы.`
       },
       {
         id: 'q4_4',
@@ -7909,7 +8078,7 @@
       const { id, active, source, finished, questions, answers, marked, currentIndex, deadline, secondsLeft } = examSession;
       examsByCategory[category] = {
         examRecord: appState.examRecord,
-        examAttempt: active ? { id, source, finished, ids: questions.map(question => question.id),
+        examAttempt: active ? { id, source, finished, orders: examSession.orders, ids: questions.map(question => question.id),
           answers, marked, currentIndex, deadline, secondsLeft } : null
       };
     }
@@ -8119,9 +8288,9 @@
       </button>`;
     }
 
-    function renderPdfAnswer(question, chosen) {
+    function renderPdfAnswer(question, chosen, order) {
       const verdict = chosen === question.correct ? 'correct' : 'wrong';
-      const letter = PDF_LETTERS[question.correct];
+      const letter = PDF_LETTERS[order ? order.indexOf(question.correct) : question.correct];
       return `<div class="feedback-box feedback-box--${verdict}" role="status">
         <div class="feedback-verdict-${verdict}">${chosen === question.correct ? 'Верно' : chosen === undefined ? 'Ответ не выбран' : 'Неверно'}</div>
         <div>${letter}) ${escapeQuestionText(question.options[question.correct])}</div>
@@ -8402,7 +8571,7 @@
         'category-kpi-time': `${minutes} мин`,
         'category-kpi-cw': requiresMorse ? 'требуется' : 'не требуется',
         'category-kpi-cw-note': requiresMorse
-          ? 'Примите 250 знаков на скорости 60 зн/мин. Допускается до трёх ошибок.'
+          ? 'Примите 250 знаков на скорости 60 зн/мин. Допускается до трех ошибок. На подготовку и прием вместе дается 15 минут.'
           : 'Практический приём телеграфа обязателен для 1-й категории',
         'exam-category': `${category}-я категория · проверка теории`,
         'exam-total': String(ticket),
@@ -9347,7 +9516,7 @@
       const exam = document.getElementById('mock-exam');
       const setup = exam.querySelector('.browser-exam-setup');
       const placements = [
-        [setup.querySelector('.browser-exam-ticket'), '.exam-facts', '.exam-launch .field-group', '#exam-start-controls'],
+        [setup.querySelector('.browser-exam-ticket'), '.exam-facts', '.exam-launch .field-group', '#exam-key-info', '#exam-start-controls'],
         [setup.querySelector('.browser-exam-help'), '#exam-launch-rules', '#exam-qualification-conditions',
           '#exam-cw-note', '#morse-practice-open', '#exam-checklist-exam-open', '.exam-online']
       ].flatMap(([destination, ...selectors]) => selectors.map(selector => {
@@ -9412,6 +9581,16 @@
       return typeof id === 'string' && (/^exam-[0-9a-f]{24}$/.test(id) || id === 'legacy-' + categoryId);
     }
 
+    // Display positions are local to the ticket. Answers always use original indices.
+    function examOptionOrder(question, saved, randomize = false) {
+      const original = question.options.map((_, index) => index);
+      const dependent = /(?:ответ|вариант|пункт)[а-я]*\s+[«"“(]?[a-dа-г](?![a-zа-я])|вышеперечислен|вышеуказан|все предыдущие/i;
+      if (question.options.some(text => dependent.test(text))) return original;
+      if (randomize) return shuffleArray(original);
+      return Array.isArray(saved) && saved.length === original.length
+        && original.every(index => saved.includes(index)) ? saved.slice() : original;
+    }
+
     function decodeExamAttempt(saved, categoryId, bank) {
       const {ticket} = CATEGORIES[categoryId];
       if (!Array.isArray(saved?.ids) || saved.ids.length !== ticket || !Number.isFinite(saved.deadline)) return null;
@@ -9424,6 +9603,7 @@
         source,
         questions,
         finished: saved.finished === true,
+        orders: Object.fromEntries(questions.map(q => [q.id, examOptionOrder(q, saved.orders?.[q.id])])),
         answers: readQuestionAnswers(saved.answers, questions),
         marked: Array.isArray(saved.marked) ? saved.ids.filter(id => saved.marked.includes(id)) : [],
         currentIndex: Number.isInteger(saved.currentIndex) ? Math.max(0, Math.min(saved.currentIndex, ticket - 1)) : 0,
@@ -9459,6 +9639,7 @@
         active: true,
         source,
         questions: finalQuestions,
+        orders: Object.fromEntries(finalQuestions.map(q => [q.id, examOptionOrder(q, null, true)])),
         deadline: Date.now() + qualification.minutes * 60000
       };
 
@@ -9864,6 +10045,8 @@
       const questions = snapshot?.finished && snapshot.id === id && snapshot.source === record.source
         ? snapshot.questions.map(q => ({
           no: q.no,
+          selected: q.options[snapshot.answers[q.id]] ?? 'Без ответа',
+          correct: q.options[q.correct],
           result: snapshot.answers[q.id] === undefined ? 'Пропущен'
             : snapshot.answers[q.id] === q.correct ? 'Верно' : 'Неверно'
         })) : [];
@@ -9878,8 +10061,8 @@
       const source = record.source === 'pdf' ? 'Блок вопросов' : record.source === 'study' ? 'Учебные вопросы' : 'Неизвестно';
       const topics = (record.topics ?? []).map(([index, wrong, skipped]) =>
         `<tr><th scope="row">${safe(BANK_TOPICS[index]?.[1] ?? 'Без темы')}</th><td>${wrong}</td><td>${skipped}</td></tr>`).join('');
-      const details = questions.map(({no, result}, index) =>
-        `<tr><th scope="row">${index + 1}</th><td>${no ?? '—'}</td><td>${result}</td></tr>`).join('');
+      const details = questions.map(({no, result, selected, correct}, index) =>
+        `<tr><th scope="row">${index + 1}</th><td>${no ?? '—'}</td><td>${result}<br>Ваш ответ — ${safe(selected)}<br>Верный ответ — ${safe(correct)}</td></tr>`).join('');
       return `<!doctype html>
 <html lang="ru">
 <head>
@@ -11033,7 +11216,9 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       html += q.no ? renderPdfPrompt(q) : `<div class="question-stem">${q.stem}</div>`;
       html += `<div class="options-list">`;
 
-      q.options.forEach((optText, optIdx) => {
+      const order = examSession.orders[q.id];
+      order.forEach((optIdx, position) => {
+        const optText = q.options[optIdx];
         let cls = 'option-btn';
         if (examSession.finished) {
           if (optIdx === q.correct) cls += ' is-correct';
@@ -11042,7 +11227,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
           cls += ' is-selected';
         }
         html += `<button type="button" class="${cls}" onclick="answerMockExamQuestion('${q.id}', ${optIdx})" ${examSession.finished ? 'disabled' : ''}>`;
-        html += `<span class="option-letter">${letters[optIdx]}</span>`;
+        html += `<span class="option-letter">${letters[position]}</span>`;
         html += `<span>${q.no ? escapeQuestionText(optText) : optText}</span>`;
         html += `</button>`;
       });
@@ -11050,9 +11235,9 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       html += `</div>`;
       if (examSession.finished) {
         const isCorrect = chosen === q.correct;
-        html += q.no ? renderPdfAnswer(q, chosen) : (isCorrect
+        html += q.no ? renderPdfAnswer(q, chosen, order) : (isCorrect
           ? `<div class="feedback-box feedback-box--correct"><div class="feedback-verdict-correct">Верно</div><div>${q.explanation}</div></div>`
-          : `<div class="feedback-box feedback-box--wrong"><div class="feedback-verdict-wrong">${chosen === undefined ? 'Ответ не выбран' : 'Ошибка'} — правильный вариант ${LETTERS[q.correct]}</div><div>${q.explanation}</div></div>`);
+          : `<div class="feedback-box feedback-box--wrong"><div class="feedback-verdict-wrong">${chosen === undefined ? 'Ответ не выбран' : 'Ошибка'} — правильный вариант ${LETTERS[order.indexOf(q.correct)]}</div><div>${q.explanation}</div></div>`);
       }
       html += `</div>`;
 
@@ -12210,7 +12395,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
           && knownHistorySource(saved.source, categoryId) && isValidDate(saved.deadline)
           ? decodeExamAttempt(saved, categoryId, questionsForCategory(categoryId)) : null;
         const examAttempt = attempt ? {
-          id: attempt.id, source: attempt.source, finished: true,
+          id: attempt.id, source: attempt.source, finished: true, orders: attempt.orders,
           ids: attempt.questions.map(question => question.id), answers: attempt.answers, marked: attempt.marked,
           currentIndex: attempt.currentIndex, deadline: attempt.deadline,
           secondsLeft: Number.isInteger(attempt.secondsLeft)
@@ -13455,15 +13640,30 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
     }
 
     function initAboutDialog() {
-      const button = document.getElementById('about-button');
-      const dialog = document.getElementById('about-dialog');
-      button.addEventListener('click', () => {
+      const install = document.getElementById('apple-install');
+      if (!install.hidden) {
+        const device = install.dataset.device;
+        document.getElementById('install-title').textContent = 'Установка на ' + device;
+        document.getElementById(device === 'Mac' ? 'install-mac' : 'install-ios').hidden = false;
+        bindHeaderDialog(install, document.getElementById('install-guide'));
+      }
+      const releases = document.getElementById('release-dialog');
+      bindHeaderDialog(document.getElementById('release-open'), releases, () => {
+        releases.querySelector('.about-dialog-content').scrollTop = 0;
+      });
+      bindHeaderDialog(document.getElementById('about-button'), document.getElementById('about-dialog'), () => {
         document.getElementById('about-version').textContent = document.getElementById('app-version').textContent;
+      });
+    }
+
+    function bindHeaderDialog(button, dialog, beforeOpen) {
+      button.addEventListener('click', () => {
+        if (beforeOpen) beforeOpen();
         dialog.showModal();
         document.documentElement.classList.add('about-open');
       });
       dialog.addEventListener('close', () => {
-        document.documentElement.classList.remove('about-open');
+        if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('about-open');
         button.focus({ preventScroll: true });
       });
       dialog.addEventListener('click', event => {

@@ -27,6 +27,17 @@ function Read-VerifiedApk([string] $Path, [bool] $Store) {
         throw "Unexpected package, version or SDK levels in $resolved"
     }
 
+    # The store build adds only the AndroidX private receiver permission.
+    $expectedPermissions = @($manifest.SelectNodes('/manifest/uses-permission') |
+        ForEach-Object { $_.GetAttribute('name', $androidNs) })
+    if ($Store) { $expectedPermissions += "$expectedPackage.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" }
+    $actualPermissions = @($badging | Select-String "^uses-permission[^:]*: name='([^']+)'" |
+        ForEach-Object { $_.Matches[0].Groups[1].Value })
+    $differences = Compare-Object $expectedPermissions $actualPermissions -CaseSensitive
+    if ($differences) {
+        throw "Unexpected or missing APK permissions in ${resolved}: $($differences.InputObject -join ', ')"
+    }
+
     $signature = & "$tools\apksigner.bat" verify --print-certs $resolved
     if ($LASTEXITCODE -ne 0) { throw "APK signature verification failed: $resolved" }
     $certificates = @($signature | Select-String '^Signer #\d+ certificate SHA-256 digest: (\w+)$' |
