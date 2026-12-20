@@ -81,3 +81,26 @@ for (const entry of catalog) {
 }
 console.log('Dialogues, practice only, FLAC:',catalog.filter(e=>!e.practiceOnly).length,
   catalog.filter(e=>e.practiceOnly).length,assets.size);
+
+const qReference = runInNewContext(section('const Q_CODE_SOURCES =', 'let appState =') +
+  '\n({rows: Q_CODES, sources: Q_CODE_SOURCES, examples: Q_CODE_EXAMPLES})');
+const codes = new Map(qReference.rows.map(row => [row.code, row]));
+assert.equal(codes.size, 74);
+assert.equal(codes.size, qReference.rows.length);
+for (const row of codes.values()) {
+  assert.match(row.code, /^(?:Q[A-Z]{2}|QOD8)$/);
+  assert(row.title && row.answer, row.code);
+  if (row.source === 'extra') assert(!row.common);
+  else assert(qReference.sources[row.source], row.code);
+}
+const common = qReference.rows.filter(row => row.common);
+assert.equal(common.length, 25);
+assert.equal(new Set(common.map(row => row.question)).size, common.length);
+assert(common.every(row => row.question && row.source === 'itu'));
+for (const code of ['QRG', 'QSK', 'QSY']) assert(codes.get(code).common);
+for (const [code, example] of Object.entries(qReference.examples)) {
+  assert(codes.has(code));
+  const sample = catalog.find(entry => entry.id === example.dialog);
+  assert(sample.variants.ru.lines[example.line].text.includes(example.excerpt), code);
+}
+console.log('Q-codes, practice, dialogue links:', codes.size, common.length, Object.keys(qReference.examples).length);

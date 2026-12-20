@@ -3252,9 +3252,42 @@
     .voice-case[hidden] { display:none; }
     .voice-description { margin:0 0 12px; color:var(--on-surface-variant); }
     .voice-topic { margin-bottom:10px; }
-    .qcode-result { padding: 10px 12px; border-left: var(--inset-rule); background: var(--surface-container-low); overflow-wrap: break-word; }
-    .qcode-result p { margin: 0; }
-    .qcode-meaning strong { color: var(--primary); }
+    #q-reference { width: min(940px, calc(100% - 24px)); max-width: none; }
+    #q-reference[open] { height: min(720px, calc(100% - 28px)); max-height: calc(100% - 28px); }
+    #q-reference [hidden] { display: none; }
+    #q-reference .phonetic-reference-language { padding: 6px 12px; }
+    .q-body { padding: 8px 12px 16px; overflow: auto; overscroll-behavior: contain; min-height: 0; }
+    .q-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+    .q-filter label { flex: 2 1 270px; position: relative; min-width: 0; }
+    .q-filter svg { position: absolute; left: 12px; top: 13px; color: var(--on-surface-variant); }
+    .q-filter select, .q-filter input { min-width: 0; width: 100%; color: var(--on-surface); background: var(--surface); padding: 8px; font: inherit; border: 1px solid var(--scheme-border); border-radius: 10px; min-height: 46px; }
+    .q-filter select { flex: 1 1 210px; }
+    .q-filter input { padding-left: 40px; }
+    #q-count { margin: 8px 0; }
+    .q-grid { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 16px; align-items: start; }
+    #q-list { max-height: min(490px, 52vh); overflow: auto; }
+    #q-list .button { display: flex; justify-content: flex-start; text-align: left; width: 100%; gap: 8px; padding: 12px 8px; min-height: 50px; border-radius: 0; border-bottom: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface); font-weight: 400; }
+    #q-list .button[aria-pressed=true], #q-list .button:hover { background: var(--scheme-selected); border-radius: 10px; }
+    #q-list .button::after { content: '›'; margin-left: auto; }
+    #q-list b, #q-card strong { color: var(--primary); }
+    #q-list b { min-width: 5ch; font-family: monospace; }
+    #q-card { padding: 14px; border-radius: 12px; border: 1px solid var(--outline-variant); overflow-wrap: anywhere; }
+    #q-card p { margin: 4px 0 12px; }
+    #q-card h3 { margin: 0 0 14px; }
+    #q-quiz { max-width: 640px; margin: auto; }
+    #q-quiz .button { width: 100%; margin-top: 8px; }
+    #q-quiz progress { width: 100%; accent-color: var(--primary); }
+    #q-answers .button { justify-content: flex-start; text-align: left; }
+    #q-answers .button:disabled { opacity: 1; }
+    #q-answers .q-right { box-shadow: inset 0 0 0 2px var(--correct, var(--primary)); }
+    #q-answers .q-wrong { box-shadow: inset 0 0 0 2px var(--error); }
+    @media (max-width: 720px) {
+      .q-grid { display: block; }
+      #q-list { max-height: none; }
+      #q-card { border: none; padding: 12px 8px; }
+      #q-card h3 { display: none; }
+      #q-list .button[aria-pressed=true]::after { content: '⌄'; }
+    }
     .qcode-example { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--outline-variant); }
     .qcode-example blockquote { margin: 4px 0; }
     .qcode-link { display: block; width: 100%; min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--tertiary); font: inherit; text-align: left; text-decoration: underline; white-space: normal; overflow-wrap: break-word; cursor: pointer; }
@@ -4639,30 +4672,8 @@
             </div>
             <div class="form-grid">
               <div class="field-group">
-                <label class="field-label" for="qcode-select">Справочник Q-кодов</label>
-                <select class="select" id="qcode-select" aria-controls="qcode-result">
-                  <option value="QTH">QTH — Местоположение радиостанции</option>
-                  <option value="QSL">QSL — Подтверждение приёма / карточка-квитанция</option>
-                  <option value="QSO">QSO — Проведение двусторонней радиосвязи</option>
-                  <option value="QRZ">QRZ — Кто меня вызывает?</option>
-                  <option value="QRM">QRM — Искусственные (станционные) помехи</option>
-                  <option value="QRN">QRN — Атмосферные / природные помехи</option>
-                  <option value="QRL">QRL — Занята ли частота?</option>
-                  <option value="QSB">QSB — Замирание сигналов (фединг)</option>
-                  <option value="QSY">QSY — Переход на другую частоту</option>
-                  <option value="QRP">QRP — Уменьшить мощность / малая мощность (≤ 5 Вт)</option>
-                  <option value="QRO">QRO — Увеличить мощность / большая мощность</option>
-                  <option value="QRT">QRT — Прекратить передачу / окончание работы</option>
-                  <option value="QRX">QRX — Подождите, я позову вас позже</option>
-                </select>
-                <div class="qcode-result" id="qcode-result">
-                  <div class="qcode-meaning" aria-live="polite"><strong id="qcode-name"></strong><p id="qcode-definition"></p></div>
-                  <div class="qcode-example" id="qcode-example" hidden>
-                    <p class="caption" id="qcode-example-label"></p>
-                    <blockquote id="qcode-phrase"></blockquote>
-                    <button type="button" class="qcode-link" id="qcode-dialogue"></button>
-                  </div>
-                </div>
+                <button class="button button--secondary" type="button" id="q-open" aria-haspopup="dialog">Справочник Q-кодов</button>
+                <span class="field-hint">74 кода · Поиск по значению и тренировка</span>
               </div>
               <div class="field-group">
                 <button class="button button--secondary" id="phonetic-reference-open" type="button" aria-haspopup="dialog">Фонетический алфавит</button>
@@ -5999,6 +6010,45 @@
       </section>
     </div>
   </dialog>
+  <dialog class="about-dialog phonetic-reference" id="q-reference" aria-labelledby="q-title">
+    <div class="about-dialog-head">
+      <h2 id="q-title" tabindex="-1">Q-коды</h2>
+      <button type="button" class="button button--secondary dialog-head-close" id="q-close" aria-label="Закрыть">×</button>
+    </div>
+    <div class="phonetic-reference-language">
+      <button class="button button--secondary" type="button" id="q-book" aria-pressed="true">Справочник</button>
+      <button class="button button--secondary" type="button" id="q-train" aria-pressed="false">Тренировка</button>
+    </div>
+    <div class="q-body" id="q-body">
+      <div id="q-ref">
+        <div class="q-filter">
+          <label><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+            <input id="q-query" type="search" aria-label="Поиск по коду и значению" placeholder="Код или значение" autocomplete="off">
+          </label>
+          <select id="q-group" aria-label="Группа кодов">
+            <option value="all">Все коды</option>
+            <option value="common">Часто в эфире</option>
+            <option value="extra">Расширенные коды</option>
+          </select>
+        </div>
+        <p class="caption" id="q-count" role="status"></p>
+        <div class="q-grid">
+          <div id="q-list"></div>
+          <div id="q-detail">
+            <div id="q-card">
+              <div id="q-meaning" aria-live="polite"></div>
+              <div class="qcode-example" id="qcode-example" hidden>
+                <p class="caption" id="qcode-example-label"></p>
+                <blockquote id="qcode-phrase"></blockquote>
+                <button type="button" class="qcode-link" id="qcode-dialogue"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="q-quiz" hidden></div>
+    </div>
+  </dialog>
   <dialog class="about-dialog phonetic-reference" id="phonetic-reference" aria-labelledby="phonetic-reference-title">
     <div class="about-dialog-head">
       <h2 id="phonetic-reference-title" tabindex="-1">Фонетический алфавит</h2>
@@ -6140,10 +6190,14 @@
       <form method="dialog"><button class="button button--secondary" type="submit" autofocus>‹ Назад</button></form>
     </div>
     <div class="about-dialog-content">
-      <h3>1.27.3 · 19 декабря 2026</h3>
+      <h3>1.28.0 · 19 декабря 2026</h3>
+      <p>В главе 3 теперь 74 Q-кода с поиском по коду и значению. В тренировке можно выбрать код по фразе или фразу по коду и повторить ошибки.</p>
+      <details class="ref-details">
+        <summary>1.27.3 · 19 декабря 2026</summary>
       <p>В новом пробном билете варианты ответов перемешиваются. При продолжении билета порядок сохраняется. В подробном отчете видны выбранный и правильный ответы.</p>
       <p>В условиях экзамена можно проверить источник ключей. В тренировке Морзе показано, чем короткое упражнение отличается от экзамена.</p>
       <p id="release-web" hidden>Веб-версия · 19 декабря 2026. В настройках можно проверить, все ли записи доступны без сети.</p>
+      </details>
       <details class="ref-details">
         <summary>1.27.2 · 13 декабря 2026</summary>
         <p>Полное QSO на 40 м на русском и английском языках. В практике на слух можно принять позывной и рапорт.</p>
@@ -8021,21 +8075,87 @@
       '0': 'Zero', '1': 'One', '2': 'Two', '3': 'Three', '4': 'Four',
       '5': 'Five', '6': 'Six', '7': 'Seven', '8': 'Eight', '9': 'Nine', '/': 'Stroke'
     };
-    const Q_CODE_DETAILS = {
-      'QTH': { title: `QTH`, desc: `Местоположение моей (или вашей) радиостанции.` },
-      'QSL': { title: `QSL`, desc: `Подтверждение приёма радиограммы / обмена карточками-квитанциями.` },
-      'QSO': { title: `QSO`, desc: `Установление и проведение двусторонней радиосвязи.` },
-      'QRZ': { title: `QRZ`, desc: `Кто меня вызывает? (Используется для запроса позывного вызывающей станции).` },
-      'QRM': { title: `QRM`, desc: `Помехи от других радиостанций (искусственные помехи).` },
-      'QRN': { title: `QRN`, desc: `Атмосферные, природные или статические помехи.` },
-      'QRL': { title: `QRL`, desc: `QRL? — занята ли частота?` },
-      'QSB': { title: `QSB`, desc: `Замирание силы сигнала при прохождении (фединг).` },
-      'QSY': { title: `QSY`, desc: `Перейти на передачу на другую частоту (обязательно после вызова на вызывной частоте).` },
-      'QRP': { title: `QRP`, desc: `Уменьшить мощность передатчика / работа малой мощностью (пиковая ≤ 5 Вт).` },
-      'QRO': { title: `QRO`, desc: `Увеличить мощность передатчика / большая мощность.` },
-      'QRT': { title: `QRT`, desc: `Прекратить передачу / завершаю работу в эфире.` },
-      'QRX': { title: `QRX`, desc: `Подождите, я позову вас снова в указанное время.` }
+    const Q_CODE_SOURCES = {
+      itu: ['МСЭ-R M.1172', 'https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1172-0-199510-I!!PDF-E.pdf'],
+      air: ['Авиационные Q-коды', 'https://www.pwcares.org/doc/Q-Signals.pdf'],
+      arrl: ['ARRL · Пример в эфире', 'https://fmt.arrl.org/FMTNov2006QST.pdf']
     };
+    const Q_CODES = [
+      {code: "QAP", title: "Прослушивание частоты", question: "Слушать вас на указанной частоте?", answer: "Слушайте меня на этой частоте.", source: "air"},
+      {code: "QCX", title: "Полный позывной", question: "Каков ваш полный позывной?", answer: "Мой полный позывной … / Используйте полный позывной.", source: "air"},
+      {code: "QCZ", title: "Нарушение правил", question: "", answer: "Вы нарушаете порядок радиообмена.", source: "extra"},
+      {code: "QDM", title: "Магнитный курс на станцию", question: "Каким магнитным курсом идти к вам в штиль?", answer: "В штиль следуйте к станции курсом … градусов.", source: "air"},
+      {code: "QDR", title: "Магнитный пеленг", question: "Каков мой магнитный пеленг от вашей станции?", answer: "Ваш магнитный пеленг от нас … градусов.", source: "air"},
+      {code: "QDW", title: "Запасная частота", question: "Перейти на резервную частоту?", answer: "Перейдите на резервную частоту.", source: "extra"},
+      {code: "QGE", title: "Расстояние до станции", question: "Как далеко я от вашей станции?", answer: "До нашей станции … км.", source: "air"},
+      {code: "QIF", title: "Частота другой станции", question: "На какой частоте работает станция …?", answer: "Станция … работает на … кГц.", source: "air"},
+      {code: "QLK", title: "Скорость ответа", question: "Отвечать на ваши запросы быстрее?", answer: "Отвечайте быстрее.", source: "extra"},
+      {code: "QOD8", title: "Русский язык", question: "Можете вести связь по-русски?", answer: "Могу вести связь на русском языке.", source: "itu", note: "В группе QOD цифра 8 обозначает русский язык."},
+      {code: "QRA", title: "Название станции", question: "Как называется ваша станция?", answer: "Название моей станции …", source: "itu", common: true},
+      {code: "QRB", title: "Расстояние между станциями", question: "Какое примерно расстояние между нами?", answer: "Между нами примерно … км.", source: "itu", common: true},
+      {code: "QRD", title: "Маршрут", question: "Откуда и куда вы направляетесь?", answer: "Следую из … в …", source: "itu"},
+      {code: "QRG", title: "Точная частота", question: "Какова моя точная частота?", answer: "Вы передаете на частоте … кГц.", source: "itu", note: "QRG уточняет частоту. Для перехода на другую частоту используют QSY.", common: true},
+      {code: "QRH", title: "Дрейф частоты", question: "Моя частота меняется?", answer: "Ваша частота нестабильна.", source: "itu"},
+      {code: "QRI", title: "Тон передачи", question: "Как звучит тон моей передачи?", answer: "Тон … (1 — хороший, 2 — переменный, 3 — плохой).", source: "itu"},
+      {code: "QRJ", title: "Радиотелефонные разговоры", question: "Сколько телефонных разговоров вы хотите заказать?", answer: "Хочу заказать … разговоров.", source: "itu"},
+      {code: "QRK", title: "Разборчивость", question: "Насколько разборчивы мои сигналы?", answer: "Разборчивость … по шкале от 1 до 5.", source: "itu", common: true},
+      {code: "QRL", title: "Занятость частоты", question: "Вы заняты?", answer: "Я занят. Прошу не мешать.", source: "itu", note: "В любительском эфире QRL? часто означает «Частота занята?».", common: true},
+      {code: "QRM", title: "Помехи от станций", question: "Другие передачи мешают приему моего сигнала?", answer: "Приему мешают другие передачи.", source: "itu", note: "Для природных помех используют QRN.", common: true},
+      {code: "QRN", title: "Атмосферные помехи", question: "Вам мешают атмосферные помехи?", answer: "Приему мешают атмосферные разряды.", source: "itu", common: true},
+      {code: "QRO", title: "Увеличение мощности", question: "Увеличить мощность передатчика?", answer: "Увеличьте мощность.", source: "itu", common: true},
+      {code: "QRP", title: "Снижение мощности", question: "Уменьшить мощность передатчика?", answer: "Уменьшите мощность.", source: "itu", note: "У радиолюбителей QRP также означает работу малой мощностью.", common: true},
+      {code: "QRQ", title: "Ускорение передачи", question: "Передавать быстрее?", answer: "Увеличьте скорость передачи.", source: "itu", common: true},
+      {code: "QRS", title: "Замедление передачи", question: "Передавать медленнее?", answer: "Снизьте скорость передачи.", source: "itu", common: true},
+      {code: "QRT", title: "Прекращение передачи", question: "Прекратить передачу?", answer: "Прекратите передачу.", source: "itu", note: "В любительском эфире также обозначает завершение работы.", common: true},
+      {code: "QRU", title: "Сведения для станции", question: "Есть что-нибудь для меня?", answer: "Для вас ничего нет.", source: "itu", common: true},
+      {code: "QRV", title: "Готовность к работе", question: "Вы готовы?", answer: "Я готов.", source: "itu", common: true},
+      {code: "QRW", title: "Извещение о вызове", question: "Сообщить станции … о вашем вызове на этой частоте?", answer: "Передайте станции …, что я ее вызываю на этой частоте.", source: "itu"},
+      {code: "QRX", title: "Повторный вызов", question: "Когда вы снова меня вызовете?", answer: "Вызову вас в … на частоте … кГц.", source: "itu", note: "В любительском эфире также просят подождать.", common: true},
+      {code: "QRY", title: "Очередь на связь", question: "Какой я по очереди?", answer: "Ваш номер в очереди …", source: "itu"},
+      {code: "QRZ", title: "Вызвавшая станция", question: "Кто меня вызывает?", answer: "Вас вызывает станция …", source: "itu", common: true},
+      {code: "QSA", title: "Сила сигнала", question: "Какова сила моего сигнала?", answer: "Сила сигнала … по шкале от 1 до 5.", source: "itu", common: true},
+      {code: "QSB", title: "Замирание сигнала", question: "Мой сигнал замирает?", answer: "Наблюдаю замирания вашего сигнала.", source: "itu", common: true},
+      {code: "QSC", title: "Судовая станция", question: "У вашей судовой станции небольшой объем обмена?", answer: "Наша судовая станция передает мало сообщений.", source: "itu"},
+      {code: "QSD", title: "Искажение сигналов", question: "Мои сигналы искажены?", answer: "Принимаю ваши сигналы с искажениями.", source: "itu"},
+      {code: "QSG", title: "Группа телеграмм", question: "Передать сразу … телеграмм?", answer: "Передавайте по … телеграмм за раз.", source: "itu"},
+      {code: "QSK", title: "Прослушивание в паузах", question: "Слышите меня между своими сигналами? Могу прервать передачу?", answer: "Слышу вас в паузах. Можете прервать меня.", source: "itu", note: "В телеграфии оператор слышит эфир в промежутках между передаваемыми элементами.", common: true},
+      {code: "QSL", title: "Подтверждение приема", question: "Можете подтвердить прием?", answer: "Подтверждаю прием.", source: "itu", note: "QSL-карточка служит подтверждением состоявшейся радиосвязи.", common: true},
+      {code: "QSM", title: "Повтор телеграммы", question: "Повторить последнюю телеграмму?", answer: "Повторите последнюю телеграмму.", source: "itu"},
+      {code: "QSN", title: "Прием на частоте", question: "Слышали меня на частоте … кГц?", answer: "Слышал вас на этой частоте.", source: "itu"},
+      {code: "QSO", title: "Радиосвязь", question: "Можете связаться со станцией … напрямую или через посредника?", answer: "Могу установить связь с этой станцией напрямую или через посредника.", source: "itu", note: "У радиолюбителей QSO также означает сам сеанс двусторонней связи.", common: true},
+      {code: "QSP", title: "Передача через посредника", question: "Передадите сообщение станции …?", answer: "Передам сообщение этой станции.", source: "itu", common: true},
+      {code: "QSQ", title: "Врач на борту", question: "На борту есть врач?", answer: "На борту есть врач.", source: "itu"},
+      {code: "QSS", title: "Рабочая частота", question: "Какую рабочую частоту будете использовать?", answer: "Буду работать на … кГц.", source: "itu"},
+      {code: "QST", title: "Обращение ко всем", question: "", answer: "Сообщение для всех станций.", source: "arrl", note: "Пример употребления в любительском эфире. В таблице M.1172 такого кода нет."},
+      {code: "QSU", title: "Передача на заданной частоте", question: "Передавать или отвечать на этой частоте?", answer: "Передавайте или отвечайте на этой частоте.", source: "itu"},
+      {code: "QSV", title: "Серия знаков V", question: "Передать серию букв V для настройки?", answer: "Передайте серию букв V.", source: "itu"},
+      {code: "QSW", title: "Частота корреспондента", question: "Будете передавать на этой частоте?", answer: "Буду передавать на этой частоте.", source: "itu"},
+      {code: "QSX", title: "Прослушивание станции", question: "Будете слушать станцию … на указанной частоте?", answer: "Буду слушать эту станцию на указанной частоте.", source: "itu"},
+      {code: "QSY", title: "Смена частоты", question: "Перейти на другую частоту?", answer: "Перейдите на другую частоту.", source: "itu", note: "Например, QSY 7100 означает предложение перейти на 7100 кГц.", common: true},
+      {code: "QSZ", title: "Повтор слов и групп", question: "Повторять каждое слово или группу?", answer: "Передавайте каждое слово или группу дважды либо указанное число раз.", source: "itu"},
+      {code: "QTA", title: "Отмена телеграммы", question: "Отменить телеграмму № …?", answer: "Отмените телеграмму № …", source: "itu"},
+      {code: "QTB", title: "Подсчет слов", question: "Вы согласны с моим подсчетом слов?", answer: "Не согласен. Повторю первый знак каждого слова или группы.", source: "itu"},
+      {code: "QTC", title: "Число телеграмм", question: "Сколько у вас телеграмм для передачи?", answer: "У меня … телеграмм для передачи.", source: "itu"},
+      {code: "QTE", title: "Истинный пеленг", question: "Каков мой истинный пеленг от вас?", answer: "Ваш истинный пеленг от нас … градусов.", source: "itu"},
+      {code: "QTF", title: "Место по пеленгам", question: "Определите мое положение по пеленгам нескольких станций?", answer: "По пеленгам нескольких станций ваше положение …", source: "itu"},
+      {code: "QTH", title: "Местоположение станции", question: "Где находится ваша станция?", answer: "Моя станция находится в …", source: "itu", note: "При любительской связи часто называют город или другой населенный пункт.", common: true},
+      {code: "QTI", title: "Истинный путь", question: "Каков ваш истинный путевой угол?", answer: "Мой истинный путевой угол … градусов.", source: "itu"},
+      {code: "QTJ", title: "Скорость движения", question: "С какой скоростью вы движетесь?", answer: "Моя скорость … узлов.", source: "itu"},
+      {code: "QTK", title: "Путевая скорость самолета", question: "Какова скорость самолета относительно земли?", answer: "Путевая скорость самолета … км/ч.", source: "itu"},
+      {code: "QTL", title: "Истинный курс", question: "Каков ваш истинный курс?", answer: "Мой истинный курс … градусов.", source: "itu"},
+      {code: "QTO", title: "Выход из порта или взлет", question: "Вы вышли из порта или поднялись в воздух?", answer: "Вышел из порта или уже в воздухе.", source: "itu"},
+      {code: "QTP", title: "Заход в порт или посадка", question: "Собираетесь войти в порт или выполнить посадку?", answer: "Готовлюсь войти в порт или выполнить посадку.", source: "itu"},
+      {code: "QTR", title: "Точное время", question: "Который сейчас час точно?", answer: "Точное время …", source: "itu", common: true},
+      {code: "QTU", title: "Часы работы", question: "Когда работает ваша станция?", answer: "Моя станция работает с … до …", source: "itu"},
+      {code: "QTV", title: "Дежурство на частоте", question: "Подежурить за вас на указанной частоте?", answer: "Дежурьте за меня на этой частоте.", source: "itu"},
+      {code: "QTX", title: "Продолжение работы", question: "Оставите станцию на связи со мной до дальнейших указаний?", answer: "Останусь на связи до дальнейших указаний.", source: "itu"},
+      {code: "QUA", title: "Новости о станции", question: "Есть новости о станции …?", answer: "Передаю новости об этой станции …", source: "itu"},
+      {code: "QUD", title: "Сигнал срочности", question: "Приняли сигнал срочности от станции …?", answer: "Сигнал срочности этой станции принят.", source: "itu"},
+      {code: "QUF", title: "Сигнал бедствия", question: "Приняли сигнал бедствия от станции …?", answer: "Сигнал бедствия этой станции принят.", source: "itu"},
+      {code: "QXS", title: "Вызов к аппарату", question: "Позвать … к аппарату?", answer: "Позовите … к аппарату.", source: "extra"},
+      {code: "QXX", title: "Смена оператора", question: "Сменить оператора?", answer: "Смените оператора.", source: "extra"},
+      {code: "QYD", title: "Причина отсутствия ответа", question: "Почему не было ответа в указанное время?", answer: "Я не ответил по следующей причине …", source: "extra"},
+    ];
     const Q_CODE_EXAMPLES = {
       QTH: {dialog: 'report', line: 0, excerpt: 'мой QTH («кью-ти-эйч») — Тула.', label: 'Реплика из диалога'},
       QRL: {dialog: 'busy', line: 0, excerpt: 'Эта частота занята?', label: 'Код для реплики из диалога'},
@@ -14608,51 +14728,203 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
     }
 
     function initQCodeReference(samples, selectDialogue, pauseDialogue) {
-      const select = document.getElementById('qcode-select');
-      const name = document.getElementById('qcode-name');
-      const definition = document.getElementById('qcode-definition');
+      const byId = id => document.getElementById('q-' + id);
+      const dialog = byId('reference');
+      const list = byId('list');
+      const card = byId('card');
+      const query = byId('query');
+      const group = byId('group');
+      const narrow = matchMedia('(max-width: 720px)');
+      const normalize = value => value.toLowerCase().replace(/\u0451/g, 'е').replace(/\?/g, '').trim();
       const exampleBox = document.getElementById('qcode-example');
-      const exampleLabel = document.getElementById('qcode-example-label');
-      const phrase = document.getElementById('qcode-phrase');
       const open = document.getElementById('qcode-dialogue');
       const back = document.getElementById('qcode-back');
-      const heading = document.getElementById('voice-exchanges-heading');
+      let current = 'QRG';
       let dialogue;
       let returnTop;
+      let scrollPosition = 0;
 
-      function updateCode() {
-        const code = select.value;
-        const info = Q_CODE_DETAILS[code] || Q_CODE_DETAILS.QTH;
-        name.textContent = info.title;
-        definition.textContent = info.desc;
+      function renderExample(code) {
         const example = Q_CODE_EXAMPLES[code];
         const sample = example && samples.find(item => item.id === example.dialog);
         dialogue = sample?.variants.ru.lines[example.line]?.text.includes(example.excerpt) ? sample : undefined;
         exampleBox.hidden = !dialogue;
         if (!dialogue) return;
-
-        exampleLabel.textContent = example.label;
-        phrase.textContent = code === 'QRL' ? `QRL? — «${example.excerpt}»` : example.excerpt;
-        open.textContent = `Открыть диалог «${dialogue.title}»`;
+        document.getElementById('qcode-example-label').textContent = example.label;
+        document.getElementById('qcode-phrase').textContent = code === 'QRL' ? 'QRL? — «' + example.excerpt + '»' : example.excerpt;
+        open.textContent = 'Открыть диалог «' + dialogue.title + '»';
       }
 
-      select.addEventListener('change', updateCode);
-      open.addEventListener('click', () => {
+      function selectCode(row, button) {
+        const previous = list.querySelector('[aria-pressed=true]');
+        if (previous) previous.setAttribute('aria-pressed', 'false');
+        card.hidden = !row;
+        if (!row) return;
+        current = row.code;
+        button.setAttribute('aria-pressed', 'true');
+        if (narrow.matches) button.after(card);
+        else byId('detail').append(card);
+        // Only trusted, bundled strings are inserted here. Search input is never rendered.
+        const {code, title, question, answer, note, source} = row;
+        const ref = Q_CODE_SOURCES[source];
+        byId('meaning').innerHTML = '<h3>' + code + ' · ' + title + '</h3>' +
+          (question ? '<strong>' + code + '? · Вопрос</strong><p>' + question + '</p>' : '') +
+          '<strong>' + code + (question ? ' · Ответ или указание' : ' · Сообщение') + '</strong><p>' + answer + '</p>' +
+          (note ? '<p class="caption">' + note + '</p>' : '') +
+          (ref ? '<span class="caption">Источник · <a rel="noopener" href="' + ref[1] + '">' + ref[0] + '</a></span>'
+               : '<span class="caption">Код приведен для справки и не входит в тренировку.</span>');
+        renderExample(code);
+      }
+
+      function renderList() {
+        const term = normalize(query.value);
+        const firstCommon = !term && group.value === 'all';
+        const rows = Q_CODES.filter(row => {
+          if (group.value === 'common' && !row.common) return false;
+          if (group.value === 'extra' && row.source !== 'extra') return false;
+          return normalize([row.code, row.title, row.question, row.answer, row.note].join(' ')).includes(term);
+        });
+        if (firstCommon) rows.sort((a, b) => Number(b.common) - Number(a.common));
+        byId('count').textContent = rows.length ? 'Найдено ' + rows.length + ' из ' + Q_CODES.length +
+          (firstCommon ? ' · Сначала частые коды' : '') : 'Совпадений нет. Измените запрос или группу.';
+        byId('detail').append(card);
+        list.textContent = '';
+        const selected = rows.find(row => row.code === current) || rows[0];
+        let active;
+        for (const row of rows) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'button';
+          button.setAttribute('aria-pressed', 'false');
+          button.innerHTML = '<b>' + row.code + '</b><span>' + row.title + '</span>';
+          button.onclick = () => {
+            const collapse = narrow.matches && button.getAttribute('aria-pressed') === 'true';
+            selectCode(collapse ? null : row, button);
+            if (!collapse && narrow.matches) button.scrollIntoView({block: 'start'});
+          };
+          list.append(button);
+          if (row === selected) active = button;
+        }
+        selectCode(selected, active);
+        list.scrollTop = 0;
+        if (active && !narrow.matches && dialog.open) active.scrollIntoView({block: 'nearest'});
+      }
+
+      const quiz = byId('quiz');
+      initQCodeQuiz(quiz);
+      function mode(training) {
+        byId('ref').hidden = training;
+        quiz.hidden = !training;
+        byId('train').setAttribute('aria-pressed', String(training));
+        byId('book').setAttribute('aria-pressed', String(!training));
+        byId('body').scrollTop = 0;
+      }
+      byId('train').onclick = () => mode(true);
+      byId('book').onclick = () => mode(false);
+      query.oninput = group.onchange = () => { current = ''; renderList(); };
+      narrow.onchange = () => { if (dialog.open) renderList(); };
+      function show() {
+        dialog.showModal();
+        document.documentElement.classList.add('phonetic-reference-open');
+        byId('title').focus({preventScroll: true});
+        renderList();
+      }
+      byId('open').onclick = () => { mode(false); show(); };
+      byId('close').onclick = () => dialog.close();
+      dialog.addEventListener('close', () => {
+        if (!dialog.open) document.documentElement.classList.remove('phonetic-reference-open');
+      });
+      open.onclick = () => {
         if (!dialogue) return;
-        returnTop = open.getBoundingClientRect().top;
+        scrollPosition = byId('body').scrollTop;
+        dialog.close();
+        returnTop = byId('open').getBoundingClientRect().top;
         selectDialogue(dialogue.id);
         back.hidden = false;
-        revealBelowTopbar(heading);
-      });
-      back.addEventListener('click', () => {
+        revealBelowTopbar(document.getElementById('voice-exchanges-heading'));
+      };
+      back.onclick = () => {
         pauseDialogue();
         back.hidden = true;
         readingTools.suspend();
-        const target = exampleBox.hidden ? select : open;
-        target.focus({preventScroll: true});
-        window.scrollBy({top: target.getBoundingClientRect().top - returnTop, behavior: 'instant'});
-      });
-      updateCode();
+        window.scrollBy({top: byId('open').getBoundingClientRect().top - returnTop, behavior: 'instant'});
+        mode(false);
+        show();
+        byId('body').scrollTop = scrollPosition;
+        if (!exampleBox.hidden) open.focus();
+      };
+    }
+
+    function initQCodeQuiz(quiz) {
+      const pool = Q_CODES.filter(row => row.common && row.question && row.source === 'itu');
+      let round, missed, index, reverse;
+      function button(parent, text, action, primary = false) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = primary ? 'button button--primary' : 'button button--secondary';
+        element.textContent = text;
+        element.onclick = action;
+        parent.append(element);
+        return element;
+      }
+      function start(rows = shuffleArray(pool).slice(0, 5)) {
+        round = rows;
+        index = 0;
+        missed = [];
+        question();
+      }
+      function question() {
+        const row = round[index];
+        const choices = shuffleArray([row, ...shuffleArray(pool.filter(other => other !== row)).slice(0, 3)]);
+        quiz.innerHTML = '<div class="caption">Вопрос ' + (index + 1) + ' из ' + round.length +
+          ' · Верно ' + (index - missed.length) + '</div><progress aria-label="Пройдено" max="' + round.length +
+          '" value="' + index + '"></progress><p>' + (reverse ? 'Какой код соответствует вопросу?' : 'Что означает этот запрос?') +
+          '</p><h3 tabindex="-1">' + (reverse ? row.question : row.code + '?') +
+          '</h3><div id="q-answers"></div><div role="status"></div>';
+        const answers = quiz.querySelector('#q-answers');
+        const feedback = quiz.querySelector('[role=status]');
+        for (const choice of choices) {
+          button(answers, reverse ? choice.code + '?' : choice.question, () => {
+            const correct = choice === row;
+            if (!correct) missed.push(row);
+            Array.from(answers.children).forEach((item, i) => {
+              item.disabled = true;
+              if (choices[i] === row) item.classList.add('q-right');
+              else if (choices[i] === choice) item.classList.add('q-wrong');
+            });
+            quiz.querySelector('progress').value = index + 1;
+            quiz.querySelector('.caption').textContent = 'Вопрос ' + (index + 1) + ' из ' + round.length +
+              ' · Верно ' + (index + 1 - missed.length);
+            feedback.innerHTML = '<p><strong>' + (correct ? 'Верно' : 'Правильный ответ') +
+              ' · ' + row.code + '?</strong> ' + row.question + '</p><p>' + row.code + ' — ' + row.answer + '</p>';
+            const next = button(quiz, index + 1 === round.length ? 'Показать итог' : 'Далее', () => {
+              if (++index < round.length) question();
+              else finish();
+            }, true);
+            next.focus();
+          });
+        }
+        quiz.querySelector('h3').focus({preventScroll:true});
+        quiz.parentElement.scrollTop = 0;
+      }
+      function finish() {
+        quiz.innerHTML = '<h3 tabindex="-1">Верно ' + (round.length - missed.length) + ' из ' + round.length + '</h3>';
+        if (missed.length) {
+          const text = document.createElement('p');
+          text.textContent = 'Повторите ' + missed.map(row => row.code).join(', ');
+          quiz.append(text);
+          button(quiz, 'Повторить ошибки', () => start(missed));
+        }
+        button(quiz, 'Еще 5 вопросов', () => start(), true);
+        button(quiz, 'Сменить режим', menu);
+        quiz.querySelector('h3').focus();
+      }
+      function menu() {
+        quiz.innerHTML = '<h3>5 вопросов по частым кодам</h3><p>Выберите, что хотите вспомнить. После каждого ответа увидите обе формы кода.</p>';
+        button(quiz, 'По коду выбрать фразу', () => { reverse = false; start(); });
+        button(quiz, 'По фразе выбрать код', () => { reverse = true; start(); });
+      }
+      menu();
     }
 
     function initVoiceExchanges(openPhoneticReference) {
