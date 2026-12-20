@@ -923,6 +923,13 @@
     .emission-example .summary-list { margin-top: var(--space-xs); }
     .emission-example .summary-row { display: grid; grid-template-columns: 3.8em minmax(0, 1fr); }
     .emission-example dd { margin: 0; overflow-wrap: break-word; }
+    .reference-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .reference-pair .button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
@@ -4670,13 +4677,12 @@
             <div class="lab-header">
               <h3 id="phonetic-and-q-codes" data-reading-heading>Тренажёр фонетического алфавита и Q-кодов (Приложение № 2 к Приказу № 184)</h3>
             </div>
+            <div class="reference-pair">
+              <button type="button" class="button button--secondary" aria-haspopup="dialog" id="q-open">Справочник Q-кодов</button>
+              <button type="button" class="button button--secondary" aria-haspopup="dialog" id="phonetic-reference-open">Фонетический алфавит</button>
+            </div>
             <div class="form-grid">
               <div class="field-group">
-                <button class="button button--secondary" type="button" id="q-open" aria-haspopup="dialog">Справочник Q-кодов</button>
-                <span class="field-hint">74 кода · Поиск по значению и тренировка</span>
-              </div>
-              <div class="field-group">
-                <button class="button button--secondary" id="phonetic-reference-open" type="button" aria-haspopup="dialog">Фонетический алфавит</button>
                 <label class="field-label" for="phonetic-input">Введите позывной или сочетание знаков</label>
                 <input class="input mono" id="phonetic-input" type="text" value="UA0C/P" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="phonetic-input-hint">
                 <span class="field-hint" id="phonetic-input-hint">Латинские буквы A–Z, цифры 0–9 и косая черта /. До 24 символов вместе с добавлениями через дробь.</span>
@@ -5622,6 +5628,10 @@
 
         <section class="study-section" id="tools-index" aria-labelledby="tools-index-title">
           <h2 id="tools-index-title" tabindex="-1">Инструменты</h2>
+          <div class="reference-pair">
+            <button type="button" class="button button--secondary" aria-haspopup="dialog" id="tools-q-open">Справочник Q-кодов</button>
+            <button type="button" class="button button--secondary" aria-haspopup="dialog" id="tools-phonetic-reference-open">Фонетический алфавит</button>
+          </div>
           <div class="lab-panel" id="lab-callsign">
             <div class="lab-header">
               <h3 id="callsign-analyzer" tabindex="-1">Анализатор позывных</h3>
@@ -6190,8 +6200,12 @@
       <form method="dialog"><button class="button button--secondary" type="submit" autofocus>‹ Назад</button></form>
     </div>
     <div class="about-dialog-content">
-      <h3>1.28.0 · 19 декабря 2026</h3>
-      <p>В главе 3 теперь 74 Q-кода с поиском по коду и значению. В тренировке можно выбрать код по фразе или фразу по коду и повторить ошибки.</p>
+      <h3>1.28.1</h3>
+      <p>Кнопки справочника Q-кодов и фонетического алфавита теперь расположены рядом в главе 3, в каждом голосовом диалоге и в разделе «Инструменты».</p>
+      <details class="ref-details">
+        <summary>1.28.0 · 19 декабря 2026</summary>
+        <p>В главе 3 теперь 74 Q-кода с поиском по коду и значению. В тренировке можно выбрать код по фразе или фразу по коду и повторить ошибки.</p>
+      </details>
       <details class="ref-details">
         <summary>1.27.3 · 19 декабря 2026</summary>
       <p>В новом пробном билете варианты ответов перемешиваются. При продолжении билета порядок сохраняется. В подробном отчете видны выбранный и правильный ответы.</p>
@@ -7304,7 +7318,10 @@
           <p class="caption voice-error" role="status" hidden>Не удалось воспроизвести запись. Попробуйте еще раз.</p>
         </div>
         <button class="button button--secondary voice-start-practice" type="button" hidden>Потренироваться по этому диалогу</button>
-        <button class="qcode-link voice-phonetic-reference" type="button" aria-haspopup="dialog">Фонетический алфавит</button>
+        <div class="reference-pair">
+          <button type="button" class="button button--secondary" aria-haspopup="dialog" data-voice-q>Справочник Q-кодов</button>
+          <button type="button" class="button button--secondary voice-phonetic-reference" aria-haspopup="dialog">Фонетический алфавит</button>
+        </div>
         <details class="voice-transcript">
           <summary>Расшифровка по репликам</summary>
           <ol></ol>
@@ -14829,7 +14846,17 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         byId('title').focus({preventScroll: true});
         renderList();
       }
-      byId('open').onclick = () => { mode(false); show(); };
+      let opener;
+      let originTopic;
+      for (const button of document.querySelectorAll('#q-open, #tools-q-open, [data-voice-q]')) {
+        button.onclick = () => {
+          opener = button;
+          originTopic = button.hasAttribute('data-voice-q') ? document.getElementById('voice-topic').value : null;
+          back.hidden = true;
+          mode(false);
+          show();
+        };
+      }
       byId('close').onclick = () => dialog.close();
       dialog.addEventListener('close', () => {
         if (!dialog.open) document.documentElement.classList.remove('phonetic-reference-open');
@@ -14838,7 +14865,7 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         if (!dialogue) return;
         scrollPosition = byId('body').scrollTop;
         dialog.close();
-        returnTop = byId('open').getBoundingClientRect().top;
+        returnTop = opener.getBoundingClientRect().top;
         selectDialogue(dialogue.id);
         back.hidden = false;
         revealBelowTopbar(document.getElementById('voice-exchanges-heading'));
@@ -14847,7 +14874,9 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
         pauseDialogue();
         back.hidden = true;
         readingTools.suspend();
-        window.scrollBy({top: byId('open').getBoundingClientRect().top - returnTop, behavior: 'instant'});
+        if (originTopic) selectDialogue(originTopic);
+        opener.focus({preventScroll: true});
+        window.scrollBy({top: opener.getBoundingClientRect().top - returnTop, behavior: 'instant'});
         mode(false);
         show();
         byId('body').scrollTop = scrollPosition;
@@ -15123,8 +15152,9 @@ ${details ? `<h2>Вопросы билета</h2><table><thead><tr><th scope="co
       initProgressBackup();
       initQuestionIllustration();
       const openPhoneticReference = initPhoneticReference();
-      const phoneticReferenceButton = document.getElementById('phonetic-reference-open');
-      phoneticReferenceButton.addEventListener('click', () => openPhoneticReference(phoneticReferenceButton, 'ru'));
+      for (const button of document.querySelectorAll('#phonetic-reference-open, #tools-phonetic-reference-open')) {
+        button.addEventListener('click', () => openPhoneticReference(button, 'ru'));
+      }
       initVoiceExchanges(openPhoneticReference);
       initStyledSelects();
       initRealExamChecklist();
